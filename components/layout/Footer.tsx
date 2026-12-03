@@ -1,6 +1,6 @@
 import { Logo } from '@/components/layout/Logo';
 import Link from 'next/link';
-import { GitBranch, Camera, MessageCircle, Music2 } from 'lucide-react';
+import { WhatsappIcon, InstagramIcon, GithubIcon, TiktokIcon, GmailIcon } from '@/components/ui/BrandIcons';
 import { siteConfig } from '@/data/config';
 
 export function Footer() {
@@ -73,7 +73,7 @@ export function Footer() {
                 aria-label="Instagram"
                 className="rounded-lg border border-line p-2.5 text-muted transition-all hover:border-accent/60 hover:text-accent"
               >
-                <Camera size={16} />
+                <InstagramIcon size={16} />
               </a>
               <a
                 href={siteConfig.socials.whatsapp}
@@ -82,7 +82,7 @@ export function Footer() {
                 aria-label="WhatsApp"
                 className="rounded-lg border border-line p-2.5 text-muted transition-all hover:border-accent/60 hover:text-accent"
               >
-                <MessageCircle size={16} />
+                <WhatsappIcon size={16} />
               </a>
               <a
                 href={siteConfig.socials.github}
@@ -91,7 +91,7 @@ export function Footer() {
                 aria-label="GitHub"
                 className="rounded-lg border border-line p-2.5 text-muted transition-all hover:border-accent/60 hover:text-accent"
               >
-                <GitBranch size={16} />
+                <GithubIcon size={16} />
               </a>
               <a
                 href={siteConfig.socials.tiktok}
@@ -100,12 +100,16 @@ export function Footer() {
                 aria-label="TikTok"
                 className="rounded-lg border border-line p-2.5 text-muted transition-all hover:border-accent/60 hover:text-accent"
               >
-                <Music2 size={16} />
+                <TiktokIcon size={16} />
               </a>
             </div>
-            <p className="mt-4 text-xs text-faint">
-              Email: <span className="font-mono">{siteConfig.email}</span>
-            </p>
+            <a
+              href={`mailto:${siteConfig.email}`}
+              className="mt-4 inline-flex items-center gap-2 break-all text-xs text-muted transition-colors hover:text-accent"
+            >
+              <GmailIcon size={14} className="shrink-0 text-[#EA4335]" />
+              {siteConfig.email}
+            </a>
           </div>
         </div>
 

@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import dynamic from 'next/dynamic';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight, BookOpen, ShieldCheck, Zap } from 'lucide-react';
 import { HERO_ROLES, SECURE_CONNECT_BUILD } from '@/data/config';
@@ -14,19 +13,12 @@ import { MagneticButton } from '@/components/ui/MagneticButton';
 import { FloatingElement } from '@/components/ui/FloatingElement';
 import { MouseParallax } from '@/components/ui/MouseParallax';
 
-const NetworkScene = dynamic(() => import('@/components/three/NetworkScene').then((m) => m.NetworkScene), {
-  ssr: false,
-  loading: () => null,
-});
-
 const PROFILE_IMAGE = '/images/profile/riko-ardianto.svg';
 
 const HERO_NAMES = ['RIKO ARDIANTO', 'Zero666xp'];
 
 export function Hero() {
   const reduce = useReducedMotion();
-  const [mounted, setMounted] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
   const [blurred, setBlurred] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -38,21 +30,9 @@ export function Hero() {
   const contentY = useTransform(scrollYProgress, [0, 1], [0, 110]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.65], [1, 0.35]);
 
-  useEffect(() => {
-    setMounted(true);
-    setIsMobile(window.matchMedia('(max-width: 767px)').matches);
-  }, []);
-
   return (
     <section ref={sectionRef} className="relative flex min-h-[100dvh] items-center overflow-hidden pt-24 pb-16">
-      <ParallaxBackground />
-
-      {/* Scene 3D hanya desktop (LIGHT experience di mobile) */}
-      {mounted && !isMobile && (
-        <div className="absolute inset-y-0 right-0 z-[1] hidden w-3/5 opacity-80 md:block">
-          <NetworkScene />
-        </div>
-      )}
+      <ParallaxBackground showTechIcons={false} showGrid={false} />
 
       <motion.div
         style={reduce ? undefined : { y: contentY, opacity: contentOpacity }}
@@ -80,7 +60,7 @@ export function Hero() {
               initial={reduce ? false : { opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="hero-name-neon min-h-[1.1em] whitespace-nowrap text-[clamp(2rem,9vw,2.8rem)] md:text-[clamp(2.8rem,6.2vw,4.2rem)] font-bold leading-[1.05] tracking-tight"
+              className="min-h-[1.1em] whitespace-nowrap text-[clamp(2rem,9vw,2.8rem)] md:text-[clamp(2.8rem,6.2vw,4.2rem)] font-bold leading-[1.05] tracking-tight"
               aria-label="Riko Ardianto, Zero666xp"
             >
               <TypingText texts={HERO_NAMES} typingSpeed={110} deleteSpeed={60} holdTime={1800} />

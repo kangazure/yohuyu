@@ -61,6 +61,7 @@ function ParallaxLayer({ depth, springX, springY, className, children }: Paralla
 interface ParallaxBackgroundProps {
   /** render layer ikon teknologi (depth tinggi) */
   showTechIcons?: boolean;
+  showGrid?: boolean;
 }
 
 /**
@@ -68,7 +69,7 @@ interface ParallaxBackgroundProps {
  * Setiap layer bergerak dengan depth berbeda mengikuti pointer (GPU transform)
  * memakai spring global dari MouseProvider.
  */
-export function ParallaxBackground({ showTechIcons = true }: ParallaxBackgroundProps) {
+export function ParallaxBackground({ showTechIcons = true, showGrid = true }: ParallaxBackgroundProps) {
   const { x, y } = useMouseSpring();
 
   const techByName = useMemo(() => {
@@ -82,9 +83,11 @@ export function ParallaxBackground({ showTechIcons = true }: ParallaxBackgroundP
       <div className="bg-hero-glow absolute inset-0" />
 
       {/* grid cyber — depth kecil */}
+      {showGrid && (
       <ParallaxLayer depth={0.12} springX={x} springY={y} className="absolute inset-0">
         <div className="fx-grid absolute inset-0 opacity-70" />
       </ParallaxLayer>
+      )}
 
       {/* partikel — depth sedang */}
       <ParallaxLayer depth={0.3} springX={x} springY={y} className="absolute inset-0">

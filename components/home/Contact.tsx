@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Mail, ShieldCheck } from 'lucide-react';
-import { WhatsappIcon, InstagramIcon, GithubIcon, TiktokIcon } from '@/components/ui/BrandIcons';
+import { ShieldCheck } from 'lucide-react';
+import { WhatsappIcon, InstagramIcon, GithubIcon, TiktokIcon, GmailIcon } from '@/components/ui/BrandIcons';
 import { siteConfig, HERO_ROLES } from '@/data/config';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { MagneticButton } from '@/components/ui/MagneticButton';
@@ -101,10 +101,10 @@ export function Contact() {
             <ScrollReveal delay={0.28} className="sm:col-span-2">
               <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-line bg-surface/40 p-6 sm:flex-row sm:items-center">
                 <div className="flex items-center gap-3">
-                  <Mail size={18} className="text-accent" />
+                  <GmailIcon size={18} className="text-[#EA4335]" />
                   <div>
-                    <p className="text-xs text-faint">EMAIL (placeholder — segera aktif)</p>
-                    <p className="font-mono text-sm text-muted">{siteConfig.email}</p>
+                    <p className="text-xs text-faint">EMAIL</p>
+                    <a href={`mailto:${siteConfig.email}`} className="break-all font-mono text-sm text-muted hover:text-accent">{siteConfig.email}</a>
                   </div>
                 </div>
                 <MagneticButton>

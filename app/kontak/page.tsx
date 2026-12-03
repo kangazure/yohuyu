@@ -2,13 +2,12 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-  Mail,
   ShieldCheck,
   BadgeCheck,
   Network,
   Lock,
 } from 'lucide-react';
-import { WhatsappIcon, InstagramIcon, GithubIcon, TiktokIcon } from '@/components/ui/BrandIcons';
+import { WhatsappIcon, InstagramIcon, GithubIcon, TiktokIcon, GmailIcon } from '@/components/ui/BrandIcons';
 import { siteConfig } from '@/data/config';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 
@@ -105,19 +104,13 @@ export default function KontakPage() {
               </p>
             </div>
 
-            {/* email placeholder sampai email resmi tersedia */}
-            <div className="mt-6 rounded-xl border border-dashed border-line bg-navy/60 p-4">
-              <p className="flex items-center justify-center gap-2 text-xs text-muted">
-                <Mail size={13} className="text-faint" />
-                {siteConfig.email === 'YOUR_EMAIL' ? (
-                  <span className="font-mono text-[10px] text-faint">
-                    EMAIL BELUM TERSEDIA — HUBUNGI VIA WHATSAPP
-                  </span>
-                ) : (
-                  siteConfig.email
-                )}
-              </p>
-            </div>
+            <a
+              href={`mailto:${siteConfig.email}`}
+              className="mt-6 flex items-center justify-center gap-2 break-all rounded-xl border border-line bg-navy/60 p-4 text-xs text-muted transition-colors hover:text-accent"
+            >
+              <GmailIcon size={14} className="shrink-0 text-[#EA4335]" />
+              {siteConfig.email}
+            </a>
           </div>
 
           {/* saluran kontak */}

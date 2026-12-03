@@ -24,13 +24,13 @@ export const siteConfig = {
    * Ganti melalui .env.local (NEXT_PUBLIC_WHATSAPP_URL).
    */
   whatsappUrl:
-    process.env.NEXT_PUBLIC_WHATSAPP_URL ??
-    'https://wa.me/6287781974170',
-  email: 'YOUR_EMAIL', // placeholder — ganti saat email resmi tersedia
+    process.env.NEXT_PUBLIC_WHATSAPP_URL ||
+    'https://wa.me/62895352032543',
+  email: 'kangazurexploit@gmail.com',
   socials: {
     instagram: 'https://instagram.com/skuyyy_y7',
     github: 'https://github.com/kangazure',
-    whatsapp: 'https://wa.me/6287781974170',
+    whatsapp: 'https://wa.me/62895352032543',
     tiktok: 'https://tiktok.com/@warung_sosmed',
   },
   navigation: [
