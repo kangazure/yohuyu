@@ -1,3 +1,4 @@
+import { Logo } from '@/components/layout/Logo';
 import Link from 'next/link';
 import { GitBranch, Camera, MessageCircle, Music2 } from 'lucide-react';
 import { siteConfig } from '@/data/config';
@@ -11,7 +12,7 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           <div>
             <Link href="/" className="text-base font-bold tracking-[0.3em] text-fg">
-              RIKO<span className="text-accent">ARDIANTO</span>
+              <Logo />
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
               Online shop produk digital, blog teknologi networking &amp; cybersecurity, dan

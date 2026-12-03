@@ -117,7 +117,7 @@ export function Hero() {
               transition={{ duration: 0.7, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
               className="mt-4 text-lg text-muted md:text-xl"
             >
-              ONLINE SHOP · NETWORK ENGINEER · CYBER SECURITY
+              ONLINE SHOP · NOC · CYBER SECURITY
             </motion.p>
 
             <motion.p
@@ -181,7 +181,7 @@ export function Hero() {
                   >
                     <Image
                       src={PROFILE_IMAGE}
-                      alt="Riko Ardianto — Network Engineer & Cybersecurity Enthusiast"
+                      alt="Riko Ardianto — NOC & Cybersecurity Enthusiast"
                       width={400}
                       height={460}
                       priority
@@ -216,7 +216,7 @@ export function Hero() {
             <FloatingElement className="absolute -bottom-4 left-10" amplitude={9} duration={7} delay={1.1}>
               <div className="chip-float">
                 <span className="h-2 w-2 rounded-full bg-neon/80" />
-                <span>NETWORK ENGINEER</span>
+                <span>NOC</span>
               </div>
             </FloatingElement>
           </MouseParallax>

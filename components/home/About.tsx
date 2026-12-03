@@ -13,7 +13,7 @@ export function About() {
               01 // TENTANG
             </p>
             <h2 className="text-3xl font-bold tracking-tight text-fg md:text-4xl">
-              Network Engineer &amp; Cybersecurity Enthusiast
+              NOC &amp; Cybersecurity Enthusiast
             </h2>
             <div className="mt-6 space-y-4 text-[15px] leading-relaxed text-muted">
               <p>

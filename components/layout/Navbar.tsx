@@ -1,5 +1,6 @@
 'use client';
 
+import { Logo } from '@/components/layout/Logo';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -72,7 +73,7 @@ export function Navbar() {
             href="/"
             className="text-sm font-bold tracking-[0.3em] text-fg transition-opacity hover:opacity-80 md:text-base"
           >
-            RIKO<span className="text-accent">ARDIANTO</span>
+            <Logo />
           </Link>
 
           <div className="hidden items-center gap-1 md:flex">

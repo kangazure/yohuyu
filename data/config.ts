@@ -53,7 +53,7 @@ export const HERO_WORDS = [
 
 /** Identitas singkat (dipakai About & Kontak) */
 export const HERO_ROLES = [
-  'Network Engineer',
+  'NOC',
   'Cybersecurity Enthusiast',
   'Linux',
   'MikroTik',
