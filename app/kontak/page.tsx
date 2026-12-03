@@ -2,16 +2,13 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-  Camera,
-  GitBranch,
-  MessageCircle,
-  Music2,
   Mail,
   ShieldCheck,
   BadgeCheck,
   Network,
   Lock,
 } from 'lucide-react';
+import { WhatsappIcon, InstagramIcon, GithubIcon, TiktokIcon } from '@/components/ui/BrandIcons';
 import { siteConfig } from '@/data/config';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 
@@ -28,23 +25,23 @@ const channels = [
     label: 'WhatsApp',
     hint: 'Order & harga tercepat',
     href: siteConfig.socials.whatsapp,
-    icon: MessageCircle,
-    iconColor: 'text-emerald-400',
+    icon: WhatsappIcon,
+    iconColor: 'text-[#25D366]',
   },
   {
     key: 'instagram',
     label: 'Instagram',
     hint: '@skuyyy_y7',
     href: siteConfig.socials.instagram,
-    icon: Camera,
-    iconColor: 'text-pink-400',
+    icon: InstagramIcon,
+    iconColor: 'text-[#E4405F]',
   },
   {
     key: 'github',
     label: 'GitHub',
     hint: 'kangazure',
     href: siteConfig.socials.github,
-    icon: GitBranch,
+    icon: GithubIcon,
     iconColor: 'text-fg',
   },
   {
@@ -52,8 +49,8 @@ const channels = [
     label: 'TikTok',
     hint: '@warung_sosmed',
     href: siteConfig.socials.tiktok,
-    icon: Music2,
-    iconColor: 'text-neon',
+    icon: TiktokIcon,
+    iconColor: 'text-fg',
   },
 ];
 
@@ -83,7 +80,7 @@ export default function KontakPage() {
                 alt={siteConfig.brand}
                 width={96}
                 height={96}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover object-top"
                 unoptimized
               />
             </div>
@@ -164,7 +161,7 @@ export default function KontakPage() {
                     rel="noopener noreferrer"
                     className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-xs font-semibold tracking-[0.12em] text-white shadow-[0_0_28px_rgba(139,92,246,0.4)] transition-all hover:bg-accent-hover active:scale-[0.98] sm:w-auto"
                   >
-                    <MessageCircle size={15} />
+                    <WhatsappIcon size={15} />
                     ORDER VIA WHATSAPP
                   </a>
                 </MagneticButton>

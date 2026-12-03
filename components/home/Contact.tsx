@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { GitBranch, Camera, Mail, MessageCircle, Music2, ShieldCheck } from 'lucide-react';
+import { Mail, ShieldCheck } from 'lucide-react';
+import { WhatsappIcon, InstagramIcon, GithubIcon, TiktokIcon } from '@/components/ui/BrandIcons';
 import { siteConfig, HERO_ROLES } from '@/data/config';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { MagneticButton } from '@/components/ui/MagneticButton';
@@ -10,29 +11,29 @@ const CHANNELS = [
     label: 'WhatsApp',
     desc: 'Order produk digital — respons cepat',
     href: siteConfig.socials.whatsapp,
-    icon: MessageCircle,
-    accent: 'text-neon',
+    icon: WhatsappIcon,
+    accent: 'text-[#25D366]',
   },
   {
     label: 'Instagram',
     desc: 'Update produk & konten harian',
     href: siteConfig.socials.instagram,
-    icon: Camera,
-    accent: 'text-accent',
+    icon: InstagramIcon,
+    accent: 'text-[#E4405F]',
   },
   {
     label: 'GitHub',
     desc: 'Kode project & eksperimen',
     href: siteConfig.socials.github,
-    icon: GitBranch,
+    icon: GithubIcon,
     accent: 'text-fg',
   },
   {
     label: 'TikTok',
     desc: 'Konten seputar teknologi',
     href: siteConfig.socials.tiktok,
-    icon: Music2,
-    accent: 'text-neon',
+    icon: TiktokIcon,
+    accent: 'text-fg',
   },
 ];
 
@@ -55,7 +56,7 @@ export function Contact() {
                   alt="Riko Ardianto"
                   width={64}
                   height={64}
-                  className="h-16 w-16 rounded-full border border-accent/40 object-cover"
+                  className="h-16 w-16 rounded-full border border-accent/40 object-cover object-top"
                   unoptimized
                 />
                 <div>
@@ -113,7 +114,7 @@ export function Contact() {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3 text-xs font-semibold tracking-[0.15em] text-white shadow-[0_0_28px_rgba(139,92,246,0.4)] transition-colors hover:bg-accent-hover"
                   >
-                    <MessageCircle size={14} />
+                    <WhatsappIcon size={14} />
                     ORDER SEKARANG
                   </Link>
                 </MagneticButton>

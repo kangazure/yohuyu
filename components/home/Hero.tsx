@@ -19,13 +19,15 @@ const NetworkScene = dynamic(() => import('@/components/three/NetworkScene').the
   loading: () => null,
 });
 
-const PROFILE_IMAGE = '/images/profile/riko-ardianto.svg'; // TODO: ganti ke riko-ardianto.webp saat foto asli tersedia
+const PROFILE_IMAGE = '/images/profile/riko-ardianto.svg';
 
+const HERO_NAMES = ['RIKO ARDIANTO', 'Zero666xp'];
 
 export function Hero() {
   const reduce = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [blurred, setBlurred] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
   // scroll parallax: konten hero mundur pelan saat user scroll ke bawah
@@ -78,11 +80,10 @@ export function Hero() {
               initial={reduce ? false : { opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="hero-name-neon text-[clamp(2.6rem,7vw,4.6rem)] font-bold leading-[1.05] tracking-tight"
+              className="hero-name-neon min-h-[1.1em] whitespace-nowrap text-[clamp(2rem,9vw,2.8rem)] md:text-[clamp(2.8rem,6.2vw,4.2rem)] font-bold leading-[1.05] tracking-tight"
+              aria-label="Riko Ardianto, Zero666xp"
             >
-              RIKO
-              <br />
-              ARDIANTO
+              <TypingText texts={HERO_NAMES} typingSpeed={110} deleteSpeed={60} holdTime={1800} />
             </motion.h1>
 
             {/* typing effect berputar di bawah nama */}
@@ -171,15 +172,23 @@ export function Hero() {
             <MouseParallax depth={20} strengthX={1.25} strengthY={1.25} tilt>
               <TiltCard maxTilt={12} scale={1.03}>
                 <div className="relative overflow-hidden rounded-[40%_60%_55%_45%/45%_40%_60%_55%] border border-line-strong bg-surface-2/80 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.8)] backdrop-blur">
-                  <Image
-                    src={PROFILE_IMAGE}
-                    alt="Riko Ardianto — Network Engineer & Cybersecurity Enthusiast"
-                    width={400}
-                    height={460}
-                    priority
-                    className="h-auto w-full object-cover"
-                    unoptimized
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setBlurred((v) => !v)}
+                    aria-pressed={blurred}
+                    aria-label="Blur foto profil"
+                    className="block w-full cursor-pointer"
+                  >
+                    <Image
+                      src={PROFILE_IMAGE}
+                      alt="Riko Ardianto — Network Engineer & Cybersecurity Enthusiast"
+                      width={400}
+                      height={460}
+                      priority
+                      className={`h-auto w-full object-cover transition-[filter] duration-500 ${blurred ? 'blur-lg' : ''}`}
+                      unoptimized
+                    />
+                  </button>
                   <div className="fx-scanline pointer-events-none absolute inset-0" />
                 </div>
               </TiltCard>

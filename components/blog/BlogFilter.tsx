@@ -1,41 +1,23 @@
 'use client';
 
-import { useTransition } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import type { CategoryCount } from '@/lib/blog';
 
 interface BlogFilterProps {
   categories: CategoryCount[];
+  active: string | null;
+  onSelect: (category: string | null) => void;
 }
 
-/** Filter kategori artikel — sinkron ke URL (?cat=…) */
-export function BlogFilter({ categories }: BlogFilterProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const [isPending, startTransition] = useTransition();
-
-  const current = new URLSearchParams(searchParams.toString());
-  const active = current.get('cat');
-
-  function select(cat: string | null) {
-    const params = new URLSearchParams(searchParams.toString());
-    if (cat) params.set('cat', cat);
-    else params.delete('cat');
-    params.delete('q');
-    startTransition(() => {
-      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-    });
-  }
-
+/** Filter kategori artikel */
+export function BlogFilter({ categories, active, onSelect }: BlogFilterProps) {
   const allCount = categories.reduce((sum, c) => sum + c.count, 0);
 
   return (
-    <div className={cn('flex flex-wrap gap-2', isPending && 'pointer-events-none opacity-60')} role="group" aria-label="Filter kategori artikel">
+    <div className="flex flex-wrap gap-2" role="group" aria-label="Filter kategori artikel">
       <button
         type="button"
-        onClick={() => select(null)}
+        onClick={() => onSelect(null)}
         className={cn(
           'rounded-full border px-4 py-2 text-[11px] font-semibold tracking-[0.12em] transition-all duration-300',
           active === null
@@ -51,7 +33,7 @@ export function BlogFilter({ categories }: BlogFilterProps) {
           <button
             key={c.category}
             type="button"
-            onClick={() => select(isActive ? null : c.category)}
+            onClick={() => onSelect(isActive ? null : c.category)}
             className={cn(
               'rounded-full border px-4 py-2 text-[11px] font-semibold tracking-[0.12em] transition-all duration-300',
               isActive
