@@ -1,210 +1,137 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
-import { ArrowRight, BookOpen, ShieldCheck, Zap } from 'lucide-react';
-import { HERO_ROLES, SECURE_CONNECT_BUILD } from '@/data/config';
-import { ParallaxBackground } from '@/components/background/ParallaxBackground';
+import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react';
+import { ArrowRight } from 'lucide-react';
+import { HERO_ROLES } from '@/data/config';
 import { TypingText } from '@/components/ui/TypingText';
-import { TiltCard } from '@/components/ui/TiltCard';
-import { MagneticButton } from '@/components/ui/MagneticButton';
-import { FloatingElement } from '@/components/ui/FloatingElement';
-import { MouseParallax } from '@/components/ui/MouseParallax';
-
-const PROFILE_IMAGE = '/images/profile/riko-ardianto.svg';
 
 const HERO_NAMES = ['RIKO ARDIANTO', 'Zero666xp'];
+
+/** gerak satu lapisan: ikut pointer (kedalaman) + scroll */
+function useLayer(px: MotionValue<number>, py: MotionValue<number>, scroll: MotionValue<number>, depth: number, lift: number) {
+  const x = useTransform(px, (v) => v * depth);
+  const y = useTransform([py, scroll], ([p, s]: number[]) => p * depth * 0.6 + s * lift);
+  return { x, y };
+}
 
 export function Hero() {
   const reduce = useReducedMotion();
   const [blurred, setBlurred] = useState(false);
-  const sectionRef = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLElement>(null);
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const px = useSpring(rawX, { stiffness: 60, damping: 18 });
+  const py = useSpring(rawY, { stiffness: 60, damping: 18 });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
 
-  // scroll parallax: konten hero mundur pelan saat user scroll ke bawah
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  });
-  const contentY = useTransform(scrollYProgress, [0, 1], [0, 110]);
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.65], [1, 0.35]);
+  // pointer di desktop, kemiringan HP di perangkat sentuh (bila diizinkan browser)
+  useEffect(() => {
+    if (reduce) return;
+    const clamp = (v: number) => Math.max(-0.5, Math.min(0.5, v));
+    const move = (e: PointerEvent) => {
+      rawX.set(e.clientX / window.innerWidth - 0.5);
+      rawY.set(e.clientY / window.innerHeight - 0.5);
+    };
+    const tilt = (e: DeviceOrientationEvent) => {
+      if (e.gamma === null || e.beta === null) return;
+      rawX.set(clamp(e.gamma / 45));
+      rawY.set(clamp((e.beta - 45) / 60));
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('deviceorientation', tilt);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('deviceorientation', tilt);
+    };
+  }, [reduce, rawX, rawY]);
+
+  const wall = useLayer(px, py, scrollYProgress, -24, 140);
+  const name = useLayer(px, py, scrollYProgress, -52, 220);
+  const person = useLayer(px, py, scrollYProgress, 34, 60);
+  const rotateY = useTransform(px, (v) => v * 9);
+  const rotateX = useTransform(py, (v) => v * -5);
+  const light = useTransform(
+    [px, py],
+    ([x, y]: number[]) => `radial-gradient(circle at ${66 + x * 36}% ${28 + y * 30}%, rgba(255,255,255,0.09), transparent 40%, rgba(0,0,0,0.55) 85%)`
+  );
 
   return (
-    <section ref={sectionRef} className="relative flex min-h-[100dvh] items-center overflow-hidden pt-24 pb-16">
-      <ParallaxBackground showTechIcons={false} showGrid={false} />
-
+    <section ref={ref} className="relative min-h-[100svh] overflow-hidden bg-[#080808] [perspective:1100px] [&_.typing-cursor]:!bg-[#ecebe6] [&_.typing-cursor]:!shadow-none">
+      {/* lapis 1: latar studio polos dengan satu cahaya lembut */}
       <motion.div
-        style={reduce ? undefined : { y: contentY, opacity: contentOpacity }}
-        className="relative z-10 mx-auto grid w-full max-w-7xl gap-14 px-6 md:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center"
+        aria-hidden="true"
+        style={reduce ? undefined : wall}
+        className="absolute -inset-24 bg-[radial-gradient(ellipse_45%_60%_at_68%_40%,#2c2c2c_0%,#141414_55%,#080808_100%)]"
+      />
+      {/* cahaya samping yang mengikuti pointer */}
+      <motion.div aria-hidden="true" style={{ background: light }} className="absolute inset-0" />
+
+      {/* lapis 2: nama, berada di belakang orang */}
+      <motion.div
+        style={reduce ? undefined : name}
+        className="absolute inset-x-0 top-[13svh] z-10 px-6 md:top-[22svh] md:px-12"
       >
-        {/* ===== Kiri: teks ===== */}
-        <MouseParallax depth={5} strengthX={0.7} strengthY={0.7}>
-          <div>
-            <motion.div
-              initial={reduce ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-              className="mb-7 inline-flex items-center gap-2 rounded-full border border-line bg-surface/60 px-4 py-1.5"
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-neon opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-neon" />
-              </span>
-              <span className="font-mono text-[10px] tracking-[0.3em] text-muted">
-                ONLINE SHOP • NETWORKING • CYBER SECURITY
-              </span>
-            </motion.div>
-
-            <motion.h1
-              initial={reduce ? false : { opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="min-h-[1.1em] whitespace-nowrap text-[clamp(2rem,9vw,2.8rem)] md:text-[clamp(2.8rem,6.2vw,4.2rem)] font-bold leading-[1.05] tracking-tight"
-              aria-label="Riko Ardianto, Zero666xp"
-            >
-              <TypingText texts={HERO_NAMES} typingSpeed={110} deleteSpeed={60} holdTime={1800} />
-            </motion.h1>
-
-            {/* typing effect berputar di bawah nama */}
-            <motion.div
-              initial={reduce ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-3 flex items-baseline gap-2 overflow-hidden min-h-[1.6em]"
-            >
-              <span className="font-mono text-sm tracking-[0.2em] text-muted">&gt;&nbsp;</span>
-              <TypingText
-                texts={HERO_ROLES}
-                textColors={[
-                  '#22d3ee',
-                  '#a78bfa',
-                  '#34d399',
-                  '#f472b6',
-                  '#60a5fa',
-                  '#fbbf24',
-                ]}
-                className="font-mono text-base md:text-lg font-semibold tracking-widest [text-shadow:0_0_14px_rgba(139,92,246,0.6),0_0_28px_rgba(8,145,178,0.3)]"
-                typingSpeed={70}
-                deleteSpeed={40}
-                holdTime={1400}
-              />
-            </motion.div>
-
-            <motion.p
-              initial={reduce ? false : { opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-4 text-lg text-muted md:text-xl"
-            >
-              ONLINE SHOP · NOC · CYBER SECURITY
-            </motion.p>
-
-            <motion.p
-              initial={reduce ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              className="mt-3 font-mono text-[11px] tracking-[0.35em] text-faint"
-            >
-              {SECURE_CONNECT_BUILD}
-            </motion.p>
-
-            <motion.div
-              initial={reduce ? false : { opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.38, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-9 flex flex-wrap items-center gap-4"
-            >
-              <MagneticButton>
-                <Link
-                  href="/shop"
-                  className="inline-flex items-center gap-2.5 rounded-xl bg-accent px-7 py-3.5 text-sm font-semibold tracking-[0.1em] text-white shadow-[0_0_36px_rgba(139,92,246,0.45)] transition-all hover:bg-accent-hover hover:shadow-[0_0_48px_rgba(139,92,246,0.6)] active:scale-[0.98]"
-                >
-                  <Zap size={16} />
-                  BELANJA SEKARANG
-                </Link>
-              </MagneticButton>
-              <MagneticButton>
-                <Link
-                  href="/blog"
-                  className="inline-flex items-center gap-2.5 rounded-xl border border-line-strong bg-surface/50 px-7 py-3.5 text-sm font-medium tracking-[0.1em] text-fg backdrop-blur transition-all hover:border-neon/60 hover:text-neon active:scale-[0.98]"
-                >
-                  <BookOpen size={16} />
-                  BACA BLOG
-                  <ArrowRight size={14} />
-                </Link>
-              </MagneticButton>
-            </motion.div>
-          </div>
-        </MouseParallax>
-
-        {/* ===== Kanan: foto profil + chips melayang ===== */}
-        <motion.div
-          initial={reduce ? false : { opacity: 0, scale: 0.94 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.9, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="relative mx-auto w-full max-w-[340px] sm:max-w-[400px]"
+        <h1
+          aria-label="Riko Ardianto, Zero666xp"
+          className="min-h-[1.9em] max-w-[8ch] text-[clamp(3.4rem,11vw,10rem)] font-black uppercase leading-[0.9] tracking-tighter text-[#ecebe6]/90"
         >
-          <div className="absolute inset-0 -z-10 translate-x-4 translate-y-4 rounded-[42%_58%_55%_45%/45%_40%_60%_55%] bg-gradient-to-br from-accent/40 via-transparent to-neon/30 blur-2xl" />
-
-          {/* foto: float lembut + parallax kursor (translate & tilt) + 3D tilt hover */}
-          <FloatingElement amplitude={11} duration={7.5}>
-            <MouseParallax depth={20} strengthX={1.25} strengthY={1.25} tilt>
-              <TiltCard maxTilt={12} scale={1.03}>
-                <div className="relative overflow-hidden rounded-[40%_60%_55%_45%/45%_40%_60%_55%] border border-line-strong bg-surface-2/80 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.8)] backdrop-blur">
-                  <button
-                    type="button"
-                    onClick={() => setBlurred((v) => !v)}
-                    aria-pressed={blurred}
-                    aria-label="Blur foto profil"
-                    className="block w-full cursor-pointer"
-                  >
-                    <Image
-                      src={PROFILE_IMAGE}
-                      alt="Riko Ardianto — NOC & Cybersecurity Enthusiast"
-                      width={400}
-                      height={460}
-                      priority
-                      className={`h-auto w-full object-cover transition-[filter] duration-500 ${blurred ? 'blur-lg' : ''}`}
-                      unoptimized
-                    />
-                  </button>
-                  <div className="fx-scanline pointer-events-none absolute inset-0" />
-                </div>
-              </TiltCard>
-            </MouseParallax>
-          </FloatingElement>
-
-          {/* chips melayang — parallax beda kedalaman */}
-          <MouseParallax depth={26} strengthX={1.4} strengthY={1.4}>
-            <FloatingElement className="absolute -left-6 top-8" amplitude={10} duration={5.5}>
-              <div className="chip-float">
-                <ShieldCheck size={13} className="text-neon" />
-                <span>SECURE</span>
-              </div>
-            </FloatingElement>
-          </MouseParallax>
-          <MouseParallax depth={34} strengthX={1.6} strengthY={1.6}>
-            <FloatingElement className="absolute -right-4 top-1/3" amplitude={12} duration={6.5} delay={0.6}>
-              <div className="chip-float">
-                <Zap size={13} className="text-accent" />
-                <span>MikroTik</span>
-              </div>
-            </FloatingElement>
-          </MouseParallax>
-          <MouseParallax depth={18} strengthX={1.1} strengthY={1.1}>
-            <FloatingElement className="absolute -bottom-4 left-10" amplitude={9} duration={7} delay={1.1}>
-              <div className="chip-float">
-                <span className="h-2 w-2 rounded-full bg-neon/80" />
-                <span>NOC</span>
-              </div>
-            </FloatingElement>
-          </MouseParallax>
-        </motion.div>
+          <TypingText texts={HERO_NAMES} typingSpeed={110} deleteSpeed={60} holdTime={2200} />
+        </h1>
       </motion.div>
 
-      {/* gradien bawah */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-void to-transparent" />
+      {/* lapis 3: orang */}
+      <motion.div
+        style={reduce ? undefined : { ...person, rotateX, rotateY }}
+        className="absolute -bottom-10 left-1/2 z-20 h-[74svh] -translate-x-1/2 md:left-auto md:right-[8%] md:h-[94svh] md:translate-x-0 [filter:drop-shadow(-28px_18px_30px_rgba(0,0,0,0.65))]"
+      >
+        <button
+          type="button"
+          onClick={() => setBlurred((v) => !v)}
+          aria-pressed={blurred}
+          aria-label="Blur foto profil"
+          className="block h-full cursor-pointer [mask-image:linear-gradient(to_bottom,black_72%,transparent_97%)]"
+        >
+          <Image
+            src="/images/profile/riko-cutout.webp"
+            alt="Riko Ardianto"
+            width={900}
+            height={1350}
+            priority
+            unoptimized
+            className={`h-full w-auto max-w-none transition-[filter] duration-500 [filter:brightness(0.9)] ${blurred ? '![filter:blur(18px)]' : ''}`}
+          />
+        </button>
+      </motion.div>
+
+      {/* lapis 4: teks depan */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black via-black/75 to-transparent px-6 pb-10 pt-28 md:bg-none md:px-12 md:pb-16">
+        <div className="max-w-md text-[#ecebe6]">
+          <div className="flex min-h-[1.5em] items-center gap-3 font-mono text-sm tracking-[0.18em]">
+            <span aria-hidden="true" className="h-px w-8 bg-[#ecebe6]/60" />
+            <TypingText texts={HERO_ROLES} typingSpeed={70} deleteSpeed={40} holdTime={1600} />
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-[#ecebe6]/70">
+            NOC dan cyber security. Saya juga mengelola toko produk digital dan menulis tentang jaringan.
+          </p>
+          <div className="pointer-events-auto mt-6 flex flex-wrap gap-3">
+            <Link href="#proyek" className="inline-flex items-center gap-2 bg-[#ecebe6] px-6 py-3 text-xs font-semibold tracking-[0.15em] text-black transition-colors hover:bg-white">
+              LIHAT PROYEK <ArrowRight size={14} />
+            </Link>
+            <Link href="/blog" className="inline-flex items-center border border-[#ecebe6]/40 px-6 py-3 text-xs font-semibold tracking-[0.15em] transition-colors hover:border-[#ecebe6]">
+              BACA BLOG
+            </Link>
+            <Link href="/shop" className="inline-flex items-center px-2 py-3 text-xs font-semibold tracking-[0.15em] underline underline-offset-4">
+              BELANJA
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* agar navbar tetap terbaca di tema terang maupun gelap */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-30 h-24 bg-gradient-to-b from-void to-transparent" />
     </section>
   );
 }
