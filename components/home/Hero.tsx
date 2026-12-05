@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react';
+import { motion, useAnimationFrame, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { HERO_ROLES } from '@/data/config';
 import { TypingText } from '@/components/ui/TypingText';
+import { DepthParticles } from '@/components/home/DepthParticles';
 
 const HERO_NAMES = ['RIKO ARDIANTO', 'Zero666xp'];
 
@@ -27,16 +28,26 @@ export function Hero() {
   const py = useSpring(rawY, { stiffness: 60, damping: 18 });
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
 
+  // waktu: kamera berayun sendiri saat tidak disentuh
+  const lastInput = useRef(-10000);
+  useAnimationFrame((t) => {
+    if (reduce || performance.now() - lastInput.current < 2500) return;
+    rawX.set(Math.sin(t / 2400) * 0.38);
+    rawY.set(Math.cos(t / 3100) * 0.24);
+  });
+
   // pointer di desktop, kemiringan HP di perangkat sentuh (bila diizinkan browser)
   useEffect(() => {
     if (reduce) return;
     const clamp = (v: number) => Math.max(-0.5, Math.min(0.5, v));
     const move = (e: PointerEvent) => {
+      lastInput.current = performance.now();
       rawX.set(e.clientX / window.innerWidth - 0.5);
       rawY.set(e.clientY / window.innerHeight - 0.5);
     };
     const tilt = (e: DeviceOrientationEvent) => {
       if (e.gamma === null || e.beta === null) return;
+      lastInput.current = performance.now();
       rawX.set(clamp(e.gamma / 45));
       rawY.set(clamp((e.beta - 45) / 60));
     };
@@ -48,11 +59,15 @@ export function Hero() {
     };
   }, [reduce, rawX, rawY]);
 
-  const wall = useLayer(px, py, scrollYProgress, -24, 140);
-  const name = useLayer(px, py, scrollYProgress, -52, 220);
-  const person = useLayer(px, py, scrollYProgress, 34, 60);
-  const rotateY = useTransform(px, (v) => v * 9);
-  const rotateX = useTransform(py, (v) => v * -5);
+  const wall = useLayer(px, py, scrollYProgress, -30, 140);
+  const name = useLayer(px, py, scrollYProgress, -70, 260);
+  const person = useLayer(px, py, scrollYProgress, 56, 60);
+  const rotateY = useTransform(px, (v) => v * 18);
+  const rotateX = useTransform(py, (v) => v * -10);
+  const zoom = useTransform(scrollYProgress, [0, 1], [1, 1.22]);
+  const halo = useLayer(px, py, scrollYProgress, -44, 180);
+  const slideLeft = useTransform(scrollYProgress, [0, 1], [0, -320]);
+  const slideRight = useTransform(scrollYProgress, [0, 1], [0, 320]);
   const light = useTransform(
     [px, py],
     ([x, y]: number[]) => `radial-gradient(circle at ${66 + x * 36}% ${28 + y * 30}%, rgba(255,255,255,0.09), transparent 40%, rgba(0,0,0,0.55) 85%)`
@@ -69,6 +84,25 @@ export function Hero() {
       {/* cahaya samping yang mengikuti pointer */}
       <motion.div aria-hidden="true" style={{ background: light }} className="absolute inset-0" />
 
+      {/* teks raksasa berjalan di kejauhan, arah berlawanan */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex select-none flex-col justify-between py-[12svh] [transform:rotate(-6deg)_scale(1.15)]">
+        {[0, 1, 2].map((row) => (
+          <motion.div key={row} style={reduce ? undefined : { x: row % 2 ? slideRight : slideLeft }}>
+            <div className={`hero-marquee flex w-max whitespace-nowrap text-[17svh] font-black leading-none tracking-tight text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.11)] ${row % 2 ? '[animation-direction:reverse]' : ''}`}>
+              <span>{'ZERO666XP · NOC · CYBER SECURITY · '.repeat(2)}</span>
+              <span>{'ZERO666XP · NOC · CYBER SECURITY · '.repeat(2)}</span>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* cincin cahaya berputar di belakang kepala */}
+      <motion.div aria-hidden="true" style={reduce ? undefined : halo} className="pointer-events-none absolute left-1/2 top-[18svh] z-[5] aspect-square h-[58svh] -translate-x-1/2 md:left-auto md:right-[6%] md:top-[6svh] md:h-[78svh] md:translate-x-0">
+        <div className="hero-breathe absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(220,38,38,0.55),rgba(127,29,29,0.22)_42%,transparent_70%)]" />
+        <div className="hero-spin absolute inset-[6%] rounded-full bg-[conic-gradient(from_0deg,transparent,rgba(255,90,70,0.95),transparent_32%,transparent_55%,rgba(255,255,255,0.7),transparent_80%)] [mask-image:radial-gradient(circle,transparent_68.5%,black_69%,black_70.5%,transparent_71%)]" />
+        <div className="hero-spin absolute inset-[16%] rounded-full border border-dashed border-white/15 [animation-direction:reverse]" />
+      </motion.div>
+
       {/* lapis 2: nama, berada di belakang orang */}
       <motion.div
         style={reduce ? undefined : name}
@@ -84,8 +118,8 @@ export function Hero() {
 
       {/* lapis 3: orang */}
       <motion.div
-        style={reduce ? undefined : { ...person, rotateX, rotateY }}
-        className="absolute -bottom-10 left-1/2 z-20 h-[74svh] -translate-x-1/2 md:left-auto md:right-[8%] md:h-[94svh] md:translate-x-0 [filter:drop-shadow(-28px_18px_30px_rgba(0,0,0,0.65))]"
+        style={reduce ? undefined : { ...person, rotateX, rotateY, scale: zoom }}
+        className="absolute -bottom-10 left-1/2 z-20 h-[74svh] -translate-x-1/2 md:left-auto md:right-[8%] md:h-[94svh] md:translate-x-0 [filter:drop-shadow(-28px_18px_30px_rgba(0,0,0,0.65))_drop-shadow(14px_0_26px_rgba(220,38,38,0.45))]"
       >
         <button
           type="button"
@@ -105,6 +139,8 @@ export function Hero() {
           />
         </button>
       </motion.div>
+
+      {!reduce && <DepthParticles px={px} py={py} />}
 
       {/* lapis 4: teks depan */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black via-black/75 to-transparent px-6 pb-10 pt-28 md:bg-none md:px-12 md:pb-16">

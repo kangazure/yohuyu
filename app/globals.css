@@ -562,3 +562,14 @@ body::before {
       0 0 14px rgba(8, 145, 178, 0.18);
   }
 }
+
+/* hero: gerak berkelanjutan */
+.hero-marquee { animation: hero-marquee 38s linear infinite; }
+.hero-spin { animation: hero-spin 14s linear infinite; }
+.hero-breathe { animation: hero-breathe 5s ease-in-out infinite; }
+@keyframes hero-marquee { to { transform: translateX(-50%); } }
+@keyframes hero-spin { to { rotate: 360deg; } }
+@keyframes hero-breathe { 50% { opacity: 0.65; scale: 1.08; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-marquee, .hero-spin, .hero-breathe { animation: none; }
+}
