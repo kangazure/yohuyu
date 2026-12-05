@@ -30,7 +30,7 @@ export function ProductCard({ product }: ProductCardProps) {
     <TiltCard maxTilt={6} scale={1.02} className="h-full">
       <div
         onMouseMove={handleMove}
-        className="card-glass group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-[0_18px_44px_-18px_rgba(139,92,246,0.45)]"
+        className="shop-card card-glass group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-[0_18px_44px_-18px_rgba(139,92,246,0.45)]"
       >
         {/* cahaya mengikuti kursor di dalam card */}
         <div

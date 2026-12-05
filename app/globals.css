@@ -573,3 +573,34 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .hero-marquee, .hero-spin, .hero-breathe { animation: none; }
 }
+
+/* ===== efek ringan kartu toko ===== */
+.shop-card { animation: shop-in 0.6s ease-out backwards; }
+.shop-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.1) 50%, transparent 65%) no-repeat;
+  background-size: 250% 100%;
+  background-position: 150% 0;
+  opacity: 0;
+}
+.shop-card:hover::after,
+.shop-card:active::after { animation: shop-shine 0.9s ease; }
+@keyframes shop-in { from { opacity: 0; translate: 0 18px; } }
+@keyframes shop-shine {
+  from { opacity: 1; background-position: 150% 0; }
+  to { opacity: 1; background-position: -50% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-card, .shop-card::after { animation: none !important; }
+}
+.shop-grid > :nth-child(2) .shop-card { animation-delay: 70ms; }
+.shop-grid > :nth-child(3) .shop-card { animation-delay: 140ms; }
+.shop-grid > :nth-child(4) .shop-card { animation-delay: 210ms; }
+.shop-grid > :nth-child(5) .shop-card { animation-delay: 280ms; }
+.shop-grid > :nth-child(6) .shop-card { animation-delay: 350ms; }
+.shop-grid > :nth-child(7) .shop-card { animation-delay: 420ms; }
+.shop-grid > :nth-child(8) .shop-card { animation-delay: 490ms; }

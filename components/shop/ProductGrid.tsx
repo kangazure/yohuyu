@@ -92,7 +92,7 @@ export function ProductGrid({ products, initialCategory = 'all' }: ProductGridPr
           <p className="text-sm text-muted">Produk tidak ditemukan — coba kata kunci lain.</p>
         </div>
       ) : (
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="shop-grid mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
