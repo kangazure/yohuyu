@@ -1,21 +1,23 @@
 import type { Metadata } from 'next';
-import { ToolsBoard } from '@/components/tools/ToolsBoard';
+import { ToolsApp } from '@/components/tools/ToolsApp';
 
 export const metadata: Metadata = {
-  title: 'Tools Jaringan',
-  description: 'Kalkulator subnet, konversi dan validator IP, DNS lookup, generator password, dan lainnya.',
+  title: 'Tools NOC',
+  description: 'Redaman GPON, warna core fiber, VLSM, script MikroTik, kalkulator SLA, dan lainnya.',
   alternates: { canonical: '/tools' },
 };
 
 export default function ToolsPage() {
   return (
-    <section className="relative px-5 pb-24 pt-28 md:px-8">
-      <div className="mx-auto max-w-6xl">
-        <p className="font-mono text-[10px] tracking-[0.35em] text-neon">TOOLS</p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-fg md:text-5xl">Tools Jaringan</h1>
-        <p className="mt-3 max-w-xl text-sm text-muted">Gratis dan tanpa daftar. Selain yang bertanda Online, semua dihitung di browser Anda.</p>
-        <ToolsBoard />
+    <section className="relative overflow-hidden bg-[#08080a] px-5 pb-24 pt-28 [color-scheme:dark] md:px-8">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 right-[-10%] h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(220,38,38,0.28),transparent_65%)]" />
+      <div className="relative mx-auto max-w-6xl">
+        <p className="font-mono text-[10px] tracking-[0.35em] text-red-400">ZERO666XP / TOOLKIT</p>
+        <h1 className="mt-3 text-4xl font-black uppercase tracking-tighter text-white md:text-6xl">Tools NOC</h1>
+        <p className="mt-3 max-w-xl text-sm text-white/50">Alat bantu fiber, jaringan, dan MikroTik. Semua dihitung di browser, tanpa daftar.</p>
+        <ToolsApp />
       </div>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-void to-transparent" />
     </section>
   );
 }
