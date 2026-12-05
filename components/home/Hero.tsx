@@ -97,7 +97,7 @@ export function Hero() {
       </div>
 
       {/* cincin cahaya berputar di belakang kepala */}
-      <motion.div aria-hidden="true" style={reduce ? undefined : halo} className="pointer-events-none absolute left-1/2 top-[18svh] z-[5] aspect-square h-[58svh] -translate-x-1/2 md:left-auto md:right-[6%] md:top-[6svh] md:h-[78svh] md:translate-x-0">
+      <motion.div aria-hidden="true" style={reduce ? undefined : halo} className="pointer-events-none absolute left-1/2 top-[10svh] z-[5] aspect-square h-[46svh] -translate-x-1/2 md:left-auto md:right-[6%] md:top-[6svh] md:h-[78svh] md:translate-x-0">
         <div className="hero-breathe absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(220,38,38,0.55),rgba(127,29,29,0.22)_42%,transparent_70%)]" />
         <div className="hero-spin absolute inset-[6%] rounded-full bg-[conic-gradient(from_0deg,transparent,rgba(255,90,70,0.95),transparent_32%,transparent_55%,rgba(255,255,255,0.7),transparent_80%)] [mask-image:radial-gradient(circle,transparent_68.5%,black_69%,black_70.5%,transparent_71%)]" />
         <div className="hero-spin absolute inset-[16%] rounded-full border border-dashed border-white/15 [animation-direction:reverse]" />
@@ -106,11 +106,11 @@ export function Hero() {
       {/* lapis 2: nama, berada di belakang orang */}
       <motion.div
         style={reduce ? undefined : name}
-        className="absolute inset-x-0 top-[13svh] z-10 px-6 md:top-[22svh] md:px-12"
+        className="pointer-events-none absolute inset-x-0 bottom-[calc(11.5rem)] z-[35] px-5 text-center md:bottom-auto md:top-[22svh] md:z-10 md:px-12 md:text-left"
       >
         <h1
           aria-label="Riko Ardianto, Zero666xp"
-          className="min-h-[1.9em] max-w-[8ch] text-[clamp(3.4rem,11vw,10rem)] font-black uppercase leading-[0.9] tracking-tighter text-[#ecebe6]/90"
+          className="min-h-[1em] whitespace-nowrap text-[clamp(2rem,10.4vw,3.6rem)] md:min-h-[1.9em] md:max-w-[8ch] md:whitespace-normal md:text-[clamp(3.4rem,11vw,10rem)] font-black uppercase leading-[0.9] tracking-tighter text-[#ecebe6]/90"
         >
           <TypingText texts={HERO_NAMES} typingSpeed={110} deleteSpeed={60} holdTime={2200} />
         </h1>
@@ -119,14 +119,14 @@ export function Hero() {
       {/* lapis 3: orang */}
       <motion.div
         style={reduce ? undefined : { ...person, rotateX, rotateY, scale: zoom }}
-        className="absolute -bottom-10 left-1/2 z-20 h-[74svh] -translate-x-1/2 md:left-auto md:right-[8%] md:h-[94svh] md:translate-x-0 [filter:drop-shadow(-28px_18px_30px_rgba(0,0,0,0.65))_drop-shadow(14px_0_26px_rgba(220,38,38,0.45))]"
+        className="absolute bottom-[11.5rem] left-1/2 z-20 h-[calc(100svh-15.5rem)] -translate-x-1/2 md:-bottom-10 md:left-auto md:right-[8%] md:h-[94svh] md:translate-x-0 [filter:drop-shadow(-28px_18px_30px_rgba(0,0,0,0.65))_drop-shadow(14px_0_26px_rgba(220,38,38,0.45))]"
       >
         <button
           type="button"
           onClick={() => setBlurred((v) => !v)}
           aria-pressed={blurred}
           aria-label="Blur foto profil"
-          className="block h-full cursor-pointer [mask-image:linear-gradient(to_bottom,black_72%,transparent_97%)]"
+          className="block h-full cursor-pointer [mask-image:linear-gradient(to_bottom,black_66%,transparent_98%)] md:[mask-image:linear-gradient(to_bottom,black_72%,transparent_97%)]"
         >
           <Image
             src="/images/profile/riko-cutout.webp"
@@ -143,23 +143,23 @@ export function Hero() {
       {!reduce && <DepthParticles px={px} py={py} />}
 
       {/* lapis 4: teks depan */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black via-black/75 to-transparent px-6 pb-10 pt-28 md:bg-none md:px-12 md:pb-16">
-        <div className="max-w-md text-[#ecebe6]">
-          <div className="flex min-h-[1.5em] items-center gap-3 font-mono text-sm tracking-[0.18em]">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-5 pb-6 md:bg-none md:px-12 md:pb-16">
+        <div className="mx-auto max-w-md text-[#ecebe6] md:mx-0">
+          <div className="flex min-h-[1.5em] items-center justify-center gap-3 md:justify-start font-mono text-sm tracking-[0.18em]">
             <span aria-hidden="true" className="h-px w-8 bg-[#ecebe6]/60" />
             <TypingText texts={HERO_ROLES} typingSpeed={70} deleteSpeed={40} holdTime={1600} />
           </div>
-          <p className="mt-3 text-sm leading-relaxed text-[#ecebe6]/70">
+          <p className="mt-3 hidden text-sm leading-relaxed text-[#ecebe6]/70 md:block">
             NOC dan cyber security. Saya juga mengelola toko produk digital dan menulis tentang jaringan.
           </p>
-          <div className="pointer-events-auto mt-6 flex flex-wrap gap-3">
-            <Link href="#proyek" className="inline-flex items-center gap-2 bg-[#ecebe6] px-6 py-3 text-xs font-semibold tracking-[0.15em] text-black transition-colors hover:bg-white">
+          <div className="pointer-events-auto mt-5 grid grid-cols-2 gap-3 md:mt-6 md:flex md:flex-wrap">
+            <Link href="#proyek" className="inline-flex items-center justify-center gap-2 bg-[#ecebe6] px-3 md:px-6 py-3 text-xs font-semibold tracking-[0.15em] text-black transition-colors hover:bg-white">
               LIHAT PROYEK <ArrowRight size={14} />
             </Link>
-            <Link href="/blog" className="inline-flex items-center border border-[#ecebe6]/40 px-6 py-3 text-xs font-semibold tracking-[0.15em] transition-colors hover:border-[#ecebe6]">
+            <Link href="/blog" className="inline-flex items-center justify-center border border-[#ecebe6]/40 px-3 md:px-6 py-3 text-xs font-semibold tracking-[0.15em] transition-colors hover:border-[#ecebe6]">
               BACA BLOG
             </Link>
-            <Link href="/shop" className="inline-flex items-center px-2 py-3 text-xs font-semibold tracking-[0.15em] underline underline-offset-4">
+            <Link href="/shop" className="col-span-2 inline-flex items-center justify-center px-2 py-1 md:py-3 text-xs font-semibold tracking-[0.15em] underline underline-offset-4">
               BELANJA
             </Link>
           </div>
