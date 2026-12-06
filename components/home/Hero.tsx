@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, useAnimationFrame, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react';
-import { ArrowRight } from 'lucide-react';
 import { HERO_ROLES } from '@/data/config';
 import { TypingText } from '@/components/ui/TypingText';
 import { DepthParticles } from '@/components/home/DepthParticles';
+import { MusicPlayer } from '@/components/home/MusicPlayer';
 
 const HERO_NAMES = ['RIKO ARDIANTO', 'Zero666xp'];
 
@@ -153,16 +153,14 @@ export function Hero() {
             NOC dan cyber security. Saya juga mengelola toko produk digital dan menulis tentang jaringan.
           </p>
           <div className="pointer-events-auto mt-5 grid grid-cols-2 gap-3 md:mt-6 md:flex md:flex-wrap">
-            <Link href="#proyek" className="inline-flex items-center justify-center gap-2 bg-[#ecebe6] px-3 md:px-6 py-3 text-xs font-semibold tracking-[0.15em] text-black transition-colors hover:bg-white">
-              LIHAT PROYEK <ArrowRight size={14} />
-            </Link>
-            <Link href="/blog" className="inline-flex items-center justify-center border border-[#ecebe6]/40 px-3 md:px-6 py-3 text-xs font-semibold tracking-[0.15em] transition-colors hover:border-[#ecebe6]">
+            <Link href="/blog" className="inline-flex items-center justify-center bg-[#ecebe6] text-black px-3 md:px-6 py-3 text-xs font-semibold tracking-[0.15em] transition-colors hover:bg-white">
               BACA BLOG
             </Link>
-            <Link href="/shop" className="col-span-2 inline-flex items-center justify-center px-2 py-1 md:py-3 text-xs font-semibold tracking-[0.15em] underline underline-offset-4">
-              BELANJA
+            <Link href="/kontak" className="inline-flex items-center justify-center border border-[#ecebe6]/40 px-3 md:px-6 py-3 text-xs font-semibold tracking-[0.15em] transition-colors hover:border-[#ecebe6]">
+              KONTAK
             </Link>
           </div>
+          <MusicPlayer />
         </div>
       </div>
 
