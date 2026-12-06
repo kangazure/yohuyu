@@ -1,0 +1,80 @@
+---
+title: "Cara Install Proxmox VE untuk Pemula"
+description: "Panduan memasang Proxmox VE: syarat hardware, membuat USB installer, konfigurasi jaringan, dan membuat VM pertama."
+category: "TUTORIAL"
+tags: [proxmox, virtualisasi, server, homelab]
+date: "2026-12-06"
+updatedAt: "2026-12-06"
+author: "Riko Ardianto"
+cover: "/images/blog/install-proxmox.svg"
+---
+
+Proxmox VE adalah platform virtualisasi berbasis Debian untuk menjalankan VM (KVM) dan container (LXC) lewat antarmuka web.
+
+## Syarat Hardware
+
+- CPU 64-bit dengan Intel VT-x atau AMD-V.
+- RAM minimal 1 GB untuk uji coba, ditambah RAM untuk tiap VM. Untuk pemakaian nyata, 8 GB ke atas lebih nyaman.
+- Disk minimal 16 GB (lebih baik SSD) dan satu kartu jaringan.
+
+**Installer akan menghapus disk tujuan.** Backup data terlebih dahulu.
+
+## Membuat USB Installer
+
+1. Unduh ISO Proxmox VE terbaru dari `proxmox.com/downloads`.
+2. Cocokkan checksum SHA256-nya.
+3. Tulis ke flashdisk. Di Windows bisa memakai Rufus (mode DD) atau balenaEtcher. Jangan pakai UNetbootin.
+
+Di Linux:
+
+```bash
+sha256sum proxmox-ve_*.iso
+lsblk
+sudo dd if=proxmox-ve_x.iso of=/dev/sdX bs=4M status=progress conv=fsync
+```
+
+Ganti `x` dengan versi ISO dan `sdX` dengan flashdisk kamu. Salah pilih disk berarti data hilang.
+
+## Pengaturan BIOS
+
+Aktifkan virtualisasi (VT-x / AMD-V, dan VT-d / IOMMU bila perlu passthrough), lalu boot dari flashdisk.
+
+## Instalasi
+
+1. Pilih **Install Proxmox VE (Graphical)** dan setujui lisensi.
+2. Pilih disk tujuan.
+3. Atur negara, zona waktu `Asia/Jakarta`, dan keyboard.
+4. Buat password root dan isi email.
+5. Atur jaringan, misalnya:
+
+```text
+Hostname : pve.home.arpa
+IP       : 192.168.1.10/24
+Gateway  : 192.168.1.1
+DNS      : 1.1.1.1
+```
+
+Pakai IP statis di luar rentang DHCP router agar tidak bentrok.
+
+## Login Pertama
+
+Buka `https://192.168.1.10:8006` dari komputer lain. Peringatan sertifikat muncul karena sertifikatnya self-signed. Login sebagai `root` dengan realm **Linux PAM**.
+
+## Update
+
+Tanpa subscription, buka menu **Repositories** pada node, nonaktifkan repository enterprise, tambahkan **No-Subscription**, lalu:
+
+```bash
+apt update && apt full-upgrade
+```
+
+Repository no-subscription cocok untuk belajar dan homelab.
+
+## Membuat VM Pertama
+
+1. Unggah ISO di storage **local**, bagian **ISO Images**.
+2. Klik **Create VM**.
+3. Pilih ISO, lalu atur disk, CPU, RAM, dan bridge `vmbr0`.
+4. Start VM, buka **Console**, dan pasang sistem operasinya.
+
+Sebelum dipakai serius, siapkan jadwal backup VM ke disk yang berbeda.
