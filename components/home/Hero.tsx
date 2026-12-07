@@ -152,12 +152,12 @@ export function Hero() {
           <p className="mt-3 hidden text-sm leading-relaxed text-[#ecebe6]/70 md:block">
             NOC dan cyber security. Saya juga mengelola toko produk digital dan menulis tentang jaringan.
           </p>
-          <div className="pointer-events-auto mt-5 grid grid-cols-2 gap-3 md:mt-6 md:flex md:flex-wrap">
-            <Link href="/blog" className="inline-flex items-center justify-center bg-[#ecebe6] text-black px-3 md:px-6 py-3 text-xs font-semibold tracking-[0.15em] transition-colors hover:bg-white">
-              BACA BLOG
+          <div className="pointer-events-auto mt-5 flex items-center justify-center gap-8 md:mt-6 md:justify-start">
+            <Link href="/blog" className="group inline-flex items-center gap-2 text-xs font-semibold tracking-[0.2em] underline decoration-[#ecebe6]/40 underline-offset-8 transition-colors hover:decoration-[#ecebe6]">
+              BACA BLOG <span className="transition-transform group-hover:translate-x-1">→</span>
             </Link>
-            <Link href="/kontak" className="inline-flex items-center justify-center border border-[#ecebe6]/40 px-3 md:px-6 py-3 text-xs font-semibold tracking-[0.15em] transition-colors hover:border-[#ecebe6]">
-              KONTAK
+            <Link href="/kontak" className="group inline-flex items-center gap-2 text-xs font-semibold tracking-[0.2em] underline decoration-[#ecebe6]/40 underline-offset-8 transition-colors hover:decoration-[#ecebe6]">
+              KONTAK <span className="transition-transform group-hover:translate-x-1">→</span>
             </Link>
           </div>
           <MusicPlayer />

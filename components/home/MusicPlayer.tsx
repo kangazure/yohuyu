@@ -17,17 +17,17 @@ export function MusicPlayer() {
   }
 
   return (
-    <div className="pointer-events-auto mt-3 flex items-center gap-3 border border-[#ecebe6]/25 bg-black/40 p-2 pr-4 backdrop-blur-sm md:max-w-xs">
+    <div className="pointer-events-auto mt-5 flex items-center justify-center gap-3 md:max-w-xs md:justify-start">
       <button
         type="button"
         onClick={toggle}
         aria-label={playing ? 'Jeda musik' : 'Putar musik'}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ecebe6] text-black"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#ecebe6]/50 transition-colors hover:bg-[#ecebe6] hover:text-black"
       >
         {playing ? <Pause size={15} /> : <Play size={15} className="ml-0.5" />}
       </button>
-      <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-semibold tracking-[0.25em]">{playing ? 'SEDANG DIPUTAR' : 'PUTAR MUSIK'}</p>
+      <div className="w-32 md:w-40">
+        <p className="text-[10px] tracking-[0.25em] text-[#ecebe6]/80">{playing ? 'SEDANG DIPUTAR' : 'PUTAR MUSIK'}</p>
         <div className="mt-2 h-px bg-[#ecebe6]/20">
           <div className="h-px bg-[#ecebe6]" style={{ width: `${progress}%` }} />
         </div>
