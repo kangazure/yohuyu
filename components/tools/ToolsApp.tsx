@@ -2,18 +2,16 @@
 
 import { useState } from 'react';
 import { motion, MotionConfig } from 'motion/react';
-import { Activity, Gauge, Network, Palette, Plug, Radio, Ticket, Timer, type LucideIcon } from 'lucide-react';
-import { FiberColor, OpticalBudget, Ports, Power, Queue, Sla, Vlsm, Voucher } from './tools';
+import { FileArchive, FileImage, FileStack, FileText, Images, Scissors, type LucideIcon } from 'lucide-react';
+import { CompressImage, CompressPdf, ImageToPdf, MergePdf, PdfToImage, SplitPdf } from './files';
 
 const TOOLS: { id: string; group: string; name: string; desc: string; icon: LucideIcon; View: () => React.ReactNode }[] = [
-  { id: 'redaman', group: 'FIBER', name: 'Redaman GPON', desc: 'Perkirakan daya terima ONU sebelum tarik kabel.', icon: Activity, View: OpticalBudget },
-  { id: 'warna', group: 'FIBER', name: 'Warna Core', desc: 'Cari warna tube dan core dari nomor core.', icon: Palette, View: FiberColor },
-  { id: 'dbm', group: 'FIBER', name: 'dBm ke mW', desc: 'Konversi satuan daya optik.', icon: Radio, View: Power },
-  { id: 'vlsm', group: 'JARINGAN', name: 'Perencana VLSM', desc: 'Bagi satu blok IP sesuai kebutuhan host.', icon: Network, View: Vlsm },
-  { id: 'port', group: 'JARINGAN', name: 'Daftar Port', desc: 'Port yang sering dipakai di jaringan dan MikroTik.', icon: Plug, View: Ports },
-  { id: 'queue', group: 'MIKROTIK', name: 'Simple Queue', desc: 'Buat perintah limit bandwidth pelanggan.', icon: Gauge, View: Queue },
-  { id: 'voucher', group: 'MIKROTIK', name: 'Voucher Hotspot', desc: 'Buat banyak user hotspot sekaligus.', icon: Ticket, View: Voucher },
-  { id: 'sla', group: 'OPERASIONAL', name: 'Kalkulator SLA', desc: 'Batas downtime dari target SLA.', icon: Timer, View: Sla },
+  { id: 'kompres-pdf', group: 'PDF', name: 'Kompres PDF', desc: 'Kecilkan ukuran PDF agar muat saat diunggah atau dikirim.', icon: FileArchive, View: CompressPdf },
+  { id: 'pdf-gambar', group: 'PDF', name: 'PDF ke Gambar', desc: 'Ubah setiap halaman PDF menjadi JPG atau PNG.', icon: FileImage, View: PdfToImage },
+  { id: 'gambar-pdf', group: 'PDF', name: 'Gambar ke PDF', desc: 'Gabungkan foto atau hasil scan menjadi satu PDF.', icon: FileText, View: ImageToPdf },
+  { id: 'gabung-pdf', group: 'PDF', name: 'Gabung PDF', desc: 'Satukan beberapa PDF dengan urutan yang kamu atur.', icon: FileStack, View: MergePdf },
+  { id: 'pisah-pdf', group: 'PDF', name: 'Pisah PDF', desc: 'Ambil halaman tertentu dari sebuah PDF.', icon: Scissors, View: SplitPdf },
+  { id: 'kompres-gambar', group: 'GAMBAR', name: 'Kompres Gambar', desc: 'Kecilkan ukuran foto tanpa terlihat pecah.', icon: Images, View: CompressImage },
 ];
 
 export function ToolsApp() {
