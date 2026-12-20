@@ -26,6 +26,13 @@ export async function assertPublicUrl(raw: string, resolve: Resolver = realResol
   return u;
 }
 
+const SHOW = ['server', 'content-type', 'x-powered-by', 'via', 'cf-ray', 'strict-transport-security', 'content-security-policy', 'x-frame-options', 'x-content-type-options', 'set-cookie', 'x-vercel-id', 'x-served-by'];
+export function pickHeaders(h: Headers) {
+  const out: Record<string, string> = {};
+  for (const k of SHOW) { const v = h.get(k); if (v) out[k] = k === 'set-cookie' ? '(ada cookie)' : v.slice(0, 160); }
+  return out;
+}
+
 export interface Hop { url: string; status: number; location?: string }
 
 export async function traceRedirects(start: string, opts: { resolve?: Resolver; fetchFn?: typeof fetch; max?: number } = {}) {
@@ -39,9 +46,9 @@ export async function traceRedirects(start: string, opts: { resolve?: Resolver; 
     const loc = res.headers.get('location');
     hops.push({ url: u.href, status: res.status, location: loc ?? undefined });
     if (res.status >= 300 && res.status < 400 && loc) { current = new URL(loc, u).href; continue; }
-    return { hops, final: u.href, truncated: false };
+    return { hops, final: u.href, truncated: false, headers: pickHeaders(res.headers) };
   }
-  return { hops, final: hops[hops.length - 1]?.url ?? start, truncated: true };
+  return { hops, final: hops[hops.length - 1]?.url ?? start, truncated: true, headers: {} as Record<string, string> };
 }
 
 /* pembatas laju sederhana per IP (memori proses) */
