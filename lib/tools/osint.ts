@@ -210,23 +210,107 @@ export function daysSince(iso: string) {
 }
 
 export interface RdapSummary {
-  domain: string; registrar: string; created: string; updated: string; expires: string; status: string[]; nameservers: string[]; registrantHint: string;
+  domain: string; registrar: string; ianaId: string; created: string; updated: string; expires: string; transferred: string;
+  status: string[]; nameservers: string[]; registrantHint: string; dnssec: boolean | null;
+  abuseEmail: string; abusePhone: string; registrarUrl: string;
 }
 
+const STATUS_ID: Record<string, string> = {
+  'ok': 'Aktif normal', 'active': 'Aktif normal',
+  'client transfer prohibited': 'Dikunci dari pemindahan registrar (normal)', 'server transfer prohibited': 'Dikunci dari pemindahan oleh registry',
+  'client delete prohibited': 'Dikunci dari penghapusan (normal)', 'server delete prohibited': 'Dikunci dari penghapusan oleh registry',
+  'client update prohibited': 'Dikunci dari perubahan data (normal)', 'server update prohibited': 'Dikunci dari perubahan oleh registry',
+  'client hold': 'DITAHAN registrar: domain tidak aktif di DNS (sering akibat penyalahgunaan atau tagihan)',
+  'server hold': 'DITAHAN registry: domain tidak aktif di DNS (sering akibat penyalahgunaan)',
+  'pending delete': 'Akan segera dihapus', 'redemption period': 'Masa tebus: domain sudah kedaluwarsa',
+  'pending transfer': 'Sedang dipindah registrar', 'pending create': 'Baru didaftarkan, masih diproses', 'inactive': 'Tidak aktif',
+};
+export const explainStatus = (st: string) => STATUS_ID[st] ?? '';
+const normStatus = (st: string) => st.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().trim();
+
 /** Ringkas respons RDAP (RFC 9083) tanpa bergantung pada registry tertentu. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function summarizeRdap(j: any): RdapSummary {
   const ev = (a: string) => (j.events ?? []).find((e: any) => e.eventAction === a)?.eventDate ?? '';
   const reg = (j.entities ?? []).find((e: any) => (e.roles ?? []).includes('registrar'));
-  const vcard = reg?.vcardArray?.[1]?.find((x: any) => x[0] === 'fn')?.[3] ?? reg?.publicIds?.[0]?.identifier ?? '';
-  const redacted = (j.entities ?? []).some((e: any) => (e.roles ?? []).includes('registrant'));
+  const vc = (e: any, k: string) => e?.vcardArray?.[1]?.find((x: any) => x[0] === k)?.[3];
+  const abuse = (reg?.entities ?? []).find((e: any) => (e.roles ?? []).includes('abuse'));
+  const registrantRole = (j.entities ?? []).some((e: any) => (e.roles ?? []).includes('registrant'));
+  const redactedText = JSON.stringify(j.entities ?? []).toLowerCase();
+  const hiddenData = !registrantRole || /redacted|privacy|withheld|data protected/.test(redactedText);
+  const link = (reg?.links ?? j.links ?? []).find((l: any) => l.rel === 'about' || l.rel === 'related')?.href ?? '';
   return {
     domain: String(j.ldhName ?? '').toLowerCase(),
-    registrar: String(vcard),
-    created: ev('registration'),
-    updated: ev('last changed'),
-    expires: ev('expiration'),
-    status: j.status ?? [],
+    registrar: String(vc(reg, 'fn') ?? reg?.handle ?? ''),
+    ianaId: String((reg?.publicIds ?? []).find((p: any) => /iana/i.test(p.type))?.identifier ?? ''),
+    created: ev('registration'), updated: ev('last changed'), expires: ev('expiration'), transferred: ev('transfer'),
+    status: (j.status ?? []).map(normStatus),
     nameservers: (j.nameservers ?? []).map((n: any) => String(n.ldhName).toLowerCase()),
-    registrantHint: redacted ? 'Data pemilik tersedia di registry' : 'Data pemilik disembunyikan (privasi)',
+    registrantHint: hiddenData ? 'Data pemilik disembunyikan atau disamarkan (privasi)' : 'Sebagian data pemilik terlihat di registry',
+    dnssec: typeof j.secureDNS?.delegationSigned === 'boolean' ? j.secureDNS.delegationSigned : null,
+    abuseEmail: String(vc(abuse, 'email') ?? ''), abusePhone: String(vc(abuse, 'tel') ?? '').replace(/^tel:/, ''),
+    registrarUrl: String(link),
   };
+}
+
+export function parseSpf(txts: string[]) {
+  const rec = txts.find((t) => /^v=spf1\b/i.test(t.trim()));
+  if (!rec) return null;
+  const all = /([+\-~?]?)all\b/i.exec(rec)?.[1] ?? '';
+  return { record: rec, policy: all === '-' ? 'ketat (-all)' : all === '~' ? 'longgar (~all)' : all === '?' ? 'netral (?all)' : all === '+' ? 'TERBUKA (+all)' : 'tanpa "all"', level: (all === '-' ? 'aman' : all === '+' || all === '?' ? 'bahaya' : 'curiga') as Level };
+}
+
+export function parseDmarc(txts: string[]) {
+  const rec = txts.find((t) => /^v=DMARC1\b/i.test(t.trim()));
+  if (!rec) return null;
+  const tag = (k: string) => new RegExp(`(?:^|;)\\s*${k}=([^;\\s]+)`, 'i').exec(rec)?.[1] ?? '';
+  const p = tag('p').toLowerCase();
+  return { record: rec, policy: p, rua: tag('rua'), level: (p === 'reject' ? 'aman' : p === 'quarantine' ? 'curiga' : 'bahaya') as Level };
+}
+
+const FREE_HOSTS = ['pages.dev', 'workers.dev', 'vercel.app', 'netlify.app', 'github.io', 'blogspot.com', 'weebly.com', 'wixsite.com', 'webflow.io', '000webhostapp.com', 'web.app', 'firebaseapp.com', 'glitch.me', 'herokuapp.com', 'trycloudflare.com', 'ngrok.io', 'ngrok-free.app', 'repl.co', 'infinityfreeapp.com', 'rf.gd', 'epizy.com', 'my.canva.site', 'carrd.co', 'godaddysites.com'];
+export const freeHostOf = (host: string) => FREE_HOSTS.find((h) => host === h || host.endsWith(`.${h}`)) ?? '';
+
+export interface DomainFacts {
+  host: string; ageDays: number | null; termDays: number | null; expiresInDays: number | null; privacy: boolean;
+  statuses: string[]; dnssec: boolean | null; hasA: boolean; hasMx: boolean; spf: ReturnType<typeof parseSpf>; dmarc: ReturnType<typeof parseDmarc>;
+  cdn: string; ipCountries: string[]; certFirstDays: number | null; certCount: number | null; web: { status: number; https: boolean; hops: number } | null;
+}
+
+/** Gabungkan semua temuan menjadi skor dan daftar alasan yang bisa dipahami orang awam. */
+export function domainRisk(d: DomainFacts) {
+  const f: Finding[] = [];
+  const add = (level: Level, text: string) => f.push({ level, text });
+  let score = 0;
+  const bump = (n: number) => { score += n; };
+  const url = analyzeUrl(d.host);
+  url.findings.filter((x) => x.level === 'bahaya' || x.level === 'curiga').forEach((x) => { add(x.level, x.text); bump(x.level === 'bahaya' ? 4 : 1); });
+  const free = freeHostOf(d.host);
+  if (free) { add('curiga', `Memakai layanan hosting gratis (${free}). Penipu sering memakainya karena murah dan anonim, tetapi banyak situs sah juga di sini. Laporkan penyalahgunaan ke penyedianya.`); bump(2); }
+  if (d.ageDays != null) {
+    if (d.ageDays < 30) { add('bahaya', `Domain baru berumur ${d.ageDays} hari. Situs penipuan biasanya baru dibuat dan cepat dibuang.`); bump(4); }
+    else if (d.ageDays < 180) { add('curiga', `Domain berumur ${d.ageDays} hari (kurang dari 6 bulan).`); bump(2); }
+    else add('aman', `Domain sudah berumur ${Math.floor(d.ageDays / 365)} tahun ${Math.floor((d.ageDays % 365) / 30)} bulan.`);
+  }
+  if (d.termDays != null && d.termDays <= 380 && d.ageDays != null && d.ageDays < 365) { add('curiga', 'Didaftarkan hanya untuk 1 tahun. Pemilik jangka panjang biasanya mendaftar lebih lama.'); bump(1); }
+  if (d.expiresInDays != null && d.expiresInDays < 0) add('curiga', `Domain sudah kedaluwarsa ${-d.expiresInDays} hari lalu.`);
+  else if (d.expiresInDays != null && d.expiresInDays < 30) add('info', `Domain akan kedaluwarsa dalam ${d.expiresInDays} hari.`);
+  if (d.statuses.some((s) => s.includes('hold'))) { add('bahaya', 'Status domain DITAHAN (hold). Biasanya karena penyalahgunaan atau masalah pembayaran.'); bump(3); }
+  if (d.privacy) add('info', 'Data pemilik disamarkan. Umum dan sah, tetapi membuat pelaku sulit dikenali tanpa permintaan aparat ke registrar.');
+  if (!d.hasA) { add('curiga', 'Domain tidak punya alamat IP (catatan A/AAAA). Mungkin sudah dimatikan atau belum dipakai.'); bump(1); }
+  if (d.cdn) add('info', `Berada di balik ${d.cdn}: alamat IP server aslinya tersembunyi. Laporan penyalahgunaan sebaiknya dikirim juga ke ${d.cdn}.`);
+  if (d.certFirstDays != null && d.certFirstDays < 14) { add('curiga', `Sertifikat HTTPS pertama baru terbit ${d.certFirstDays} hari lalu.`); bump(1); }
+  if (d.web && !d.web.https) { add('curiga', 'Situs tidak bisa dibuka lewat HTTPS.'); bump(1); }
+  if (d.hasMx) {
+    if (!d.spf) { add('curiga', 'Menerima email tetapi tidak punya SPF. Email atas nama domain ini mudah dipalsukan.'); bump(1); }
+    else if (d.spf.level === 'bahaya') { add('curiga', `SPF ${d.spf.policy}.`); bump(1); }
+    if (!d.dmarc) add('info', 'Tidak ada DMARC; surel palsu atas nama domain ini tidak ditolak otomatis.');
+  } else add('info', 'Tidak ada catatan MX; domain ini tidak dipakai menerima email.');
+  const verdict: Level = f.some((x) => x.level === 'bahaya') || score >= 6 ? 'bahaya' : score >= 2 ? 'curiga' : 'aman';
+  return { findings: f.sort((a, b) => ['bahaya', 'curiga', 'info', 'aman'].indexOf(a.level) - ['bahaya', 'curiga', 'info', 'aman'].indexOf(b.level)), score, verdict };
+}
+
+export function cdnOf(org: string) {
+  const m = /cloudflare|akamai|fastly|cloudfront|incapsula|imperva|sucuri|stackpath|bunny/i.exec(org);
+  return m ? m[0].replace(/^./, (c) => c.toUpperCase()) : '';
 }

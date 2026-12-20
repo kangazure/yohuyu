@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Check, Copy, Download, ExternalLink, Loader2 } from 'lucide-react';
 import { Stat, Warn, inputClass } from './shared';
-import { analyzeUrl, daysSince, hostOf, isIPv4, isIPv6, operatorOf, parseHeaders, rupiah, scanMessage, wib, type Finding, type Level, type RdapSummary } from '@/lib/tools/osint';
+import { analyzeUrl, cdnOf, daysSince, domainRisk, explainStatus, hostOf, isIPv4, isIPv6, operatorOf, parseDmarc, parseHeaders, parseSpf, rupiah, scanMessage, wib, type Finding, type Level, type RdapSummary } from '@/lib/tools/osint';
 import { baseName, download, fmtSize } from '@/lib/tools/files';
 
 const btn = 'inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-40';
@@ -82,44 +82,155 @@ function IpCard({ d }: { d: IpInfo }) {
 }
 
 /* ---------- 1. cek domain ---------- */
+type DnsMap = Record<string, string[]>;
+interface DomainData {
+  host: string; domain: string; rdap: RdapSummary | null; rdapErr: string;
+  certs: { count: number; first: string; subdomains: string[]; subdomainTotal: number; issuers: string[] } | null; certsErr: string;
+  web: { https: boolean; final: string; hops: { url: string; status: number }[]; headers: Record<string, string>; truncated: boolean } | null;
+  dns: DnsMap; dnsOk: boolean; ips: IpInfo[];
+}
+
+const Section = ({ title, children }: { title: string; children: ReactNode }) => (
+  <section className="space-y-2"><h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-red-300/80">{title}</h3>{children}</section>
+);
+const day = (iso: string) => (iso ? iso.slice(0, 10) : '');
+const until = (iso: string) => { const t = Date.parse(iso); return Number.isNaN(t) ? null : Math.ceil((t - Date.now()) / 86400000); };
+
+function summaryText(d: DomainData, risk: ReturnType<typeof domainRisk>) {
+  const r = d.rdap;
+  const lines = [
+    `HASIL PEMERIKSAAN DOMAIN: ${d.host}`, `Diperiksa: ${wib()}`, `Penilaian: ${risk.verdict.toUpperCase()}`, '',
+    ...risk.findings.filter((x) => x.level !== 'aman').map((x) => `- [${x.level}] ${x.text}`), '',
+    r ? `Registrar: ${r.registrar || '-'}${r.ianaId ? ` (IANA ${r.ianaId})` : ''}\nDidaftarkan: ${day(r.created) || '-'}\nKedaluwarsa: ${day(r.expires) || '-'}\nEmail penyalahgunaan: ${r.abuseEmail || '-'}\nNameserver: ${r.nameservers.join(', ') || '-'}` : 'Data registrasi: tidak tersedia',
+    d.ips.length ? `IP: ${d.ips.map((i) => `${i.ip} (${i.country ?? '?'}, ${i.connection?.org ?? i.connection?.isp ?? '?'})`).join('; ')}` : '',
+    d.web ? `Tujuan akhir situs: ${d.web.final}` : '',
+  ];
+  return lines.filter((l) => l !== undefined).join('\n');
+}
+
 export function DomainCheck() {
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState('');
   const [err, setErr] = useState('');
-  const [res, setRes] = useState<{ domain: string; rdap?: RdapSummary; rdapErr?: string; rec: Record<string, string[]>; dns: boolean } | null>(null);
+  const [d, setD] = useState<DomainData | null>(null);
   const go = async () => {
     const host = hostOf(q);
     if (!host || isIPv4(host) || !host.includes('.')) { setErr('Masukkan nama domain, misalnya contoh.com'); return; }
-    setErr(''); setBusy(true); setRes(null);
-    const [rd, ...recs] = await Promise.allSettled([
-      fetch(`/api/osint/domain?d=${encodeURIComponent(host)}`).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error); return j as { domain: string; rdap: RdapSummary }; }),
-      ...['A', 'AAAA', 'MX', 'NS', 'TXT'].map((t) => dns(host, t)),
-      dns(`_dmarc.${host}`, 'TXT'),
+    setErr(''); setBusy(true); setD(null); setStep('Mengambil data registrasi, sertifikat, dan situs...');
+    const types = ['A', 'AAAA', 'MX', 'NS', 'TXT', 'CAA', 'SOA'];
+    const [srv, ...recs] = await Promise.allSettled([
+      fetch(`/api/osint/domain?d=${encodeURIComponent(host)}`).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; }),
+      ...types.map((t) => dns(host, t)), dns(`_dmarc.${host}`, 'TXT'),
     ]);
-    const names = ['A', 'AAAA', 'MX', 'NS', 'TXT', 'DMARC'];
-    const rec: Record<string, string[]> = {};
-    recs.forEach((r, i) => { if (r.status === 'fulfilled') rec[names[i]] = r.value; });
-    setRes({ domain: host, rdap: rd.status === 'fulfilled' ? rd.value.rdap : undefined, rdapErr: rd.status === 'rejected' ? (rd.reason as Error).message : undefined, rec, dns: Object.keys(rec).length > 0 });
+    if (srv.status === 'rejected') { setErr((srv.reason as Error).message || 'Server tidak merespons.'); setBusy(false); return; }
+    const dnsMap: DnsMap = {};
+    [...types, 'DMARC'].forEach((t, i) => { const r = recs[i]; if (r.status === 'fulfilled') dnsMap[t] = r.value; });
+    setStep('Mencari lokasi dan penyedia hosting...');
+    const addrs = [...(dnsMap.A ?? []), ...(dnsMap.AAAA ?? [])].filter((x) => isIPv4(x) || isIPv6(x)).slice(0, 3);
+    const ips = (await Promise.allSettled(addrs.map(lookupIp))).flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
+    const j = srv.value;
+    setD({ host, domain: j.domain, rdap: j.rdap, rdapErr: j.rdapErr, certs: j.certs, certsErr: j.certsErr, web: j.web, dns: dnsMap, dnsOk: Object.keys(dnsMap).length > 0, ips });
     setBusy(false);
   };
-  const age = res?.rdap?.created ? daysSince(res.rdap.created) : null;
-  const ageFinding: Finding | null = age == null ? null : age < 30 ? { level: 'bahaya', text: `Domain baru berumur ${age} hari. Situs penipuan biasanya baru dibuat dan cepat dibuang.` } : age < 180 ? { level: 'curiga', text: `Domain berumur ${age} hari (kurang dari 6 bulan). Cek hati-hati.` } : { level: 'aman', text: `Domain berumur ${Math.floor(age / 365)} tahun ${Math.floor((age % 365) / 30)} bulan. Domain lama lebih jarang dipakai untuk penipuan, tetapi tetap bisa diretas.` };
+
+  const r = d?.rdap ?? null;
+  const risk = d ? (() => {
+    const age = r?.created ? daysSince(r.created) : null;
+    const term = r?.created && r.expires ? Math.round((Date.parse(r.expires) - Date.parse(r.created)) / 86400000) : null;
+    const txt = d.dns.TXT ?? [];
+    const cdn = d.ips.map((i) => cdnOf(`${i.connection?.org ?? ''} ${i.connection?.isp ?? ''}`)).find(Boolean) ?? '';
+    return domainRisk({
+      host: d.host, ageDays: age, termDays: term, expiresInDays: r?.expires ? until(r.expires) : null, privacy: !!r && r.registrantHint.includes('disembunyikan'),
+      statuses: r?.status ?? [], dnssec: r?.dnssec ?? null, hasA: (d.dns.A?.length ?? 0) + (d.dns.AAAA?.length ?? 0) > 0 || !d.dnsOk, hasMx: (d.dns.MX?.length ?? 0) > 0,
+      spf: parseSpf(txt), dmarc: parseDmarc(d.dns.DMARC ?? []), cdn, ipCountries: d.ips.map((i) => i.country ?? ''),
+      certFirstDays: d.certs?.first ? daysSince(d.certs.first) : null, certCount: d.certs?.count ?? null,
+      web: d.web ? { status: d.web.hops.at(-1)?.status ?? 0, https: d.web.https, hops: d.web.hops.length } : null,
+    });
+  })() : null;
+  const age = r?.created ? daysSince(r.created) : null;
+  const spf = d ? parseSpf(d.dns.TXT ?? []) : null;
+  const dmarc = d ? parseDmarc(d.dns.DMARC ?? []) : null;
+  const enc = encodeURIComponent(d?.host ?? '');
+  const links: [string, string][] = d ? [
+    ['VirusTotal', `https://www.virustotal.com/gui/domain/${enc}`], ['urlscan.io', `https://urlscan.io/search/#domain:${enc}`], ['URLhaus', `https://urlhaus.abuse.ch/browse.php?search=${enc}`],
+    ['Google Safe Browsing', `https://transparencyreport.google.com/safe-browsing/search?url=${enc}`], ['crt.sh', `https://crt.sh/?q=${enc}`], ['Web Archive', `https://web.archive.org/web/*/${enc}`],
+    ...(d.host.endsWith('.id') ? ([['PANDI (domain .id)', 'https://pandi.id']] as [string, string][]) : []),
+  ] : [];
+
   return (
     <>
       <Label label="Domain atau tautan"><input className={inputClass} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && go()} placeholder="contoh.com" /></Label>
-      <div className="flex flex-wrap items-center gap-4"><button type="button" className={btn} disabled={busy || !q.trim()} onClick={go}>Periksa domain</button>{busy && <Busy>Mengambil data registrasi dan DNS...</Busy>}</div>
+      <div className="flex flex-wrap items-center gap-4"><button type="button" className={btn} disabled={busy || !q.trim()} onClick={go}>Periksa domain</button>{busy && <Busy>{step}</Busy>}</div>
       {err && <Warn>{err}</Warn>}
-      {res && (
-        <>
-          {ageFinding && <Findings items={[ageFinding]} />}
-          {res.rdap ? (
-            <Rows rows={[['Domain', res.rdap.domain || res.domain], ['Registrar', res.rdap.registrar], ['Dibuat', res.rdap.created ? `${res.rdap.created.slice(0, 10)} (${age} hari lalu)` : ''], ['Diperbarui', res.rdap.updated.slice(0, 10)], ['Kedaluwarsa', res.rdap.expires.slice(0, 10)], ['Status', res.rdap.status.join(', ')], ['Nameserver', res.rdap.nameservers.join(', ')], ['Pemilik', res.rdap.registrantHint]]} />
-          ) : <Warn>Data registrasi tidak tersedia: {res.rdapErr}</Warn>}
-          {res.dns ? (
-            <Rows rows={Object.entries(res.rec).map(([k, v]) => [k === 'DMARC' ? '_dmarc (TXT)' : k, v.length ? v.join('\n') : '(kosong)'] as [string, ReactNode])} />
-          ) : <Warn>Data DNS tidak bisa diambil dari browser ini.</Warn>}
-          <Note>Data DNS diambil dari dns.google dan data registrasi dari rdap.org lewat server kami; domain yang kamu cek ikut terkirim ke layanan itu. Identitas pemilik domain umumnya disembunyikan. Registrar bisa diminta aparat untuk membuka data pendaftar lewat proses hukum. Untuk domain .id, data tambahan ada di pandi.id.</Note>
-        </>
+      {d && risk && (
+        <div className="space-y-6">
+          <Verdict level={risk.verdict} text={risk.verdict === 'bahaya' ? 'Berisiko tinggi. Jangan beri data atau uang.' : risk.verdict === 'curiga' ? 'Ada tanda yang perlu diwaspadai.' : 'Tidak ada tanda bahaya yang mencolok.'} />
+          <Section title="Ringkasan temuan"><Findings items={risk.findings} /></Section>
+
+          <Section title="Registrasi">
+            {r ? (
+              <>
+                <Rows rows={[
+                  ['Domain terdaftar', r.domain || d.domain], ['Registrar', r.registrar ? `${r.registrar}${r.ianaId ? ` (IANA ${r.ianaId})` : ''}` : ''],
+                  ['Didaftarkan', r.created ? `${day(r.created)} (${age} hari lalu)` : ''], ['Terakhir diubah', day(r.updated)], ['Dipindah registrar', day(r.transferred)],
+                  ['Kedaluwarsa', r.expires ? `${day(r.expires)} (${until(r.expires)} hari lagi)` : ''], ['DNSSEC', r.dnssec == null ? '' : r.dnssec ? 'Aktif' : 'Tidak aktif'], ['Pemilik', r.registrantHint],
+                  ['Nameserver', r.nameservers.join('\n')],
+                ]} />
+                {r.status.length > 0 && <ul className="space-y-1 text-xs text-white/60">{r.status.map((st) => <li key={st}><span className="font-mono text-white/80">{st}</span>{explainStatus(st) && ` : ${explainStatus(st)}`}</li>)}</ul>}
+              </>
+            ) : <Warn>Data registrasi tidak tersedia: {d.rdapErr || 'registry tidak merespons'}</Warn>}
+          </Section>
+
+          {r && (r.abuseEmail || r.abusePhone) && (
+            <Section title="Kontak laporan penyalahgunaan registrar">
+              <Rows rows={[['Email abuse', r.abuseEmail], ['Telepon', r.abusePhone]]} />
+              <div className="flex flex-wrap gap-2">{r.abuseEmail && <CopyBtn text={r.abuseEmail} label="Salin email abuse" />}<CopyBtn text={summaryText(d, risk)} label="Salin ringkasan untuk laporan" /></div>
+              <Note>Kirim bukti (tangkapan layar, tautan, ringkasan ini) ke email tersebut dan minta domain ditangguhkan. Registrar wajib menanggapi laporan penyalahgunaan.</Note>
+            </Section>
+          )}
+
+          <Section title="Hosting dan alamat IP">
+            {d.ips.length ? d.ips.map((i) => <IpCard key={i.ip} d={i} />) : <Note>Tidak ada IP yang bisa dilacak.</Note>}
+          </Section>
+
+          <Section title="Catatan DNS">
+            {d.dnsOk ? <Rows rows={Object.entries(d.dns).map(([k, v]) => [k === 'DMARC' ? '_dmarc (TXT)' : k, v.length ? v.join('\n') : '(kosong)'] as [string, ReactNode])} /> : <Warn>Data DNS tidak bisa diambil dari browser ini.</Warn>}
+          </Section>
+
+          {(d.dns.MX?.length ?? 0) > 0 && (
+            <Section title="Keamanan email domain">
+              <Findings items={[
+                spf ? { level: spf.level, text: `SPF ${spf.policy}` } : { level: 'curiga', text: 'SPF tidak ada.' },
+                dmarc ? { level: dmarc.level, text: `DMARC kebijakan "${dmarc.policy || 'tidak jelas'}"${dmarc.rua ? `, laporan ke ${dmarc.rua}` : ''}` } : { level: 'info', text: 'DMARC tidak ada.' },
+              ]} />
+            </Section>
+          )}
+
+          <Section title="Sertifikat HTTPS dan subdomain">
+            {d.certs ? (
+              <>
+                <Rows rows={[['Jumlah sertifikat tercatat', String(d.certs.count)], ['Sertifikat pertama', d.certs.first ? `${day(d.certs.first)} (${daysSince(d.certs.first)} hari lalu)` : ''], ['Penerbit', d.certs.issuers.join(', ')], [`Subdomain terlihat (${d.certs.subdomainTotal})`, d.certs.subdomains.join('\n')]]} />
+                <Note>Dari log Certificate Transparency. Subdomain yang pernah mendapat sertifikat ikut terlihat, kadang membuka layanan tersembunyi.</Note>
+              </>
+            ) : <Note>{d.certsErr || 'Tidak ada data sertifikat.'}</Note>}
+          </Section>
+
+          <Section title="Situs web">
+            {d.web ? (
+              <>
+                <Rows rows={[['Protokol', d.web.https ? 'HTTPS' : 'Hanya HTTP'], ['Jumlah pengalihan', String(d.web.hops.length - 1)], ['Tujuan akhir', d.web.final], ['Kode respons', String(d.web.hops.at(-1)?.status ?? '')], ...Object.entries(d.web.headers).map(([k, v]) => [k, v] as [string, ReactNode])]} />
+                {!d.web.headers['strict-transport-security'] && d.web.https && <Note>Tidak ada header HSTS dan keamanan lain; umum pada situs buatan cepat, bukan bukti penipuan.</Note>}
+              </>
+            ) : <Note>Situs tidak merespons dari server kami (mati, memblokir, atau tidak punya halaman).</Note>}
+          </Section>
+
+          <Section title="Periksa lebih lanjut">
+            <div className="flex flex-wrap gap-2">{links.map(([n, u]) => <a key={n} href={u} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/80 hover:border-white/40">{n} <ExternalLink size={12} /></a>)}</div>
+            <div className="pt-1"><CopyBtn text={summaryText(d, risk)} label="Salin ringkasan hasil" /></div>
+          </Section>
+          <Note>Data DNS dari dns.google, registrasi dari rdap.org, sertifikat dari crt.sh, dan lokasi IP dari ipwho.is. Domain yang kamu cek ikut dikirim ke layanan itu. Identitas pemilik hanya bisa dibuka registrar atas permintaan aparat.</Note>
+        </div>
       )}
     </>
   );
