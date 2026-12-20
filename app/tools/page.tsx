@@ -3,7 +3,7 @@ import { ToolsApp } from '@/components/tools/ToolsApp';
 
 export const metadata: Metadata = {
   title: 'Tools',
-  description: 'Kompres PDF, PDF ke gambar, gabung dan pisah PDF, kompres gambar. Diproses di browser, file tidak diunggah.',
+  description: 'Alat bantu cek penipuan (pesan, tautan, domain, IP, header email, metadata foto, hash bukti, laporan) serta tools PDF dan gambar.',
   alternates: { canonical: '/tools' },
 };
 
@@ -14,7 +14,7 @@ export default function ToolsPage() {
       <div className="relative mx-auto max-w-6xl">
         <p className="font-mono text-[10px] tracking-[0.35em] text-red-400">ZERO666XP / TOOLKIT</p>
         <h1 className="mt-3 text-4xl font-black uppercase tracking-tighter text-white md:text-6xl">Tools</h1>
-        <p className="mt-3 max-w-xl text-sm text-white/50">Olah PDF dan gambar langsung di browser. File tidak diunggah ke server dan tanpa daftar.</p>
+        <p className="mt-3 max-w-xl text-sm text-white/50">Cek penipuan, kumpulkan bukti, dan olah PDF atau gambar. Tanpa daftar. File PDF, gambar, dan bukti diproses di perangkatmu dan tidak diunggah.</p>
         <ToolsApp />
       </div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-void to-transparent" />
