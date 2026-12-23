@@ -62,7 +62,7 @@ export function MobileMenu({ onClose }: MobileMenuProps) {
           target="_blank"
           rel="noopener noreferrer"
           onClick={onClose}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3.5 text-sm font-semibold tracking-[0.15em] text-white shadow-[0_0_32px_rgba(139,92,246,0.4)]"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3.5 text-sm font-semibold tracking-[0.15em] text-white shadow-[0_0_32px_rgba(220,38,38,0.4)]"
         >
           <ShoppingBag size={16} />
           SHOP NOW

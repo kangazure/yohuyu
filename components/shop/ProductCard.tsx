@@ -30,7 +30,7 @@ export function ProductCard({ product }: ProductCardProps) {
     <TiltCard maxTilt={6} scale={1.02} className="h-full">
       <div
         onMouseMove={handleMove}
-        className="shop-card card-glass group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-[0_18px_44px_-18px_rgba(139,92,246,0.45)]"
+        className="shop-card card-glass group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-[0_18px_44px_-18px_rgba(220,38,38,0.45)]"
       >
         {/* cahaya mengikuti kursor di dalam card */}
         <div
@@ -39,7 +39,7 @@ export function ProductCard({ product }: ProductCardProps) {
           className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
           style={{
             background:
-              'radial-gradient(320px circle at var(--gx, 50%) var(--gy, -30%), rgba(139,92,246,0.13), rgba(34,211,238,0.05) 45%, transparent 70%)',
+              'radial-gradient(320px circle at var(--gx, 50%) var(--gy, -30%), rgba(220,38,38,0.13), rgba(239,68,68,0.05) 45%, transparent 70%)',
           }}
         />
 
@@ -67,7 +67,7 @@ export function ProductCard({ product }: ProductCardProps) {
                 alt={product.name}
                 width={44}
                 height={44}
-                className="h-auto w-full object-contain transition-[filter] duration-300 group-hover:drop-shadow-[0_0_10px_rgba(139,92,246,0.55)]"
+                className="h-auto w-full object-contain transition-[filter] duration-300 group-hover:drop-shadow-[0_0_10px_rgba(220,38,38,0.55)]"
                 unoptimized
               />
             </div>
@@ -99,7 +99,7 @@ export function ProductCard({ product }: ProductCardProps) {
         </p>
 
         <div className="relative mt-4 flex items-end justify-between border-t border-line pt-4">
-          <span className="text-lg font-bold tracking-tight text-neon [text-shadow:0_0_16px_rgba(34,211,238,0.4)]">
+          <span className="text-lg font-bold tracking-tight text-neon [text-shadow:0_0_16px_rgba(239,68,68,0.4)]">
             {formatPrice(product.price)}
           </span>
         </div>
@@ -109,7 +109,7 @@ export function ProductCard({ product }: ProductCardProps) {
             href={purchaseLink(product)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent/90 px-4 py-2.5 text-[11px] font-semibold tracking-[0.12em] text-white transition-all hover:bg-accent hover:shadow-[0_0_24px_rgba(139,92,246,0.5)] active:scale-[0.98]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent/90 px-4 py-2.5 text-[11px] font-semibold tracking-[0.12em] text-white transition-all hover:bg-accent hover:shadow-[0_0_24px_rgba(220,38,38,0.5)] active:scale-[0.98]"
           >
             <ShoppingBag size={13} />
             BELI SEKARANG

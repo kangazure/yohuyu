@@ -10,7 +10,7 @@ import { BlogFilter } from './BlogFilter';
 interface Props {
   posts: BlogMeta[];
   categories: CategoryCount[];
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 /** Pencarian & filter di browser, sehingga /blog bisa dibuat statis saat build */

@@ -20,7 +20,7 @@ export function NetworkNode({
   color,
   radius = 0.06,
   label,
-  pulseColor = '#22d3ee',
+  pulseColor = '#ef4444',
   pulse = true,
 }: NetworkNodeProps) {
   const sphereRef = useRef<THREE.Mesh>(null);

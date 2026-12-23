@@ -106,7 +106,7 @@ export function Navbar() {
               href={siteConfig.shopUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden items-center gap-2 whitespace-nowrap rounded-lg bg-accent px-3 lg:px-4 py-2 text-[11px] font-semibold tracking-[0.15em] text-white shadow-[0_0_24px_rgba(139,92,246,0.4)] transition-all hover:bg-accent-hover hover:shadow-[0_0_32px_rgba(139,92,246,0.55)] md:inline-flex"
+              className="hidden items-center gap-2 whitespace-nowrap rounded-lg bg-accent px-3 lg:px-4 py-2 text-[11px] font-semibold tracking-[0.15em] text-white shadow-[0_0_24px_rgba(220,38,38,0.4)] transition-all hover:bg-accent-hover hover:shadow-[0_0_32px_rgba(220,38,38,0.55)] md:inline-flex"
             >
               <ShoppingBag size={13} />
               SHOP NOW

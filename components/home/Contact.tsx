@@ -5,6 +5,7 @@ import { WhatsappIcon, InstagramIcon, GithubIcon, TiktokIcon, GmailIcon } from '
 import { siteConfig, HERO_ROLES } from '@/data/config';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { MagneticButton } from '@/components/ui/MagneticButton';
+import { SectionWord } from '@/components/ui/Parallax';
 
 const CHANNELS = [
   {
@@ -40,13 +41,14 @@ const CHANNELS = [
 export function Contact() {
   return (
     <section id="kontak" className="relative py-24 md:py-32">
-      <div className="mx-auto max-w-7xl px-6 md:px-8">
+      <SectionWord word="KONTAK" side="left" />
+      <div className="relative mx-auto max-w-7xl px-6 md:px-8">
         <div className="grid items-start gap-12 lg:grid-cols-[0.9fr_1.1fr]">
           <ScrollReveal>
             <p className="mb-3 font-mono text-[11px] tracking-[0.35em] text-accent">
               04 // KONTAK
             </p>
-            <h2 className="text-3xl font-bold tracking-tight text-fg md:text-4xl">
+            <h2 className="text-4xl font-black uppercase leading-[0.95] tracking-tighter text-fg md:text-6xl">
               Riko Ardianto
             </h2>
             <div className="mt-6 rounded-2xl border border-line bg-surface/40 p-6 md:p-8">
@@ -88,7 +90,7 @@ export function Contact() {
                   href={c.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="card-glass group flex h-full flex-col rounded-2xl border border-line p-6 transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-[0_16px_40px_-16px_rgba(139,92,246,0.35)]"
+                  className="card-glass group flex h-full flex-col rounded-2xl border border-line p-6 transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-[0_16px_40px_-16px_rgba(220,38,38,0.35)]"
                 >
                   <c.icon size={22} className={c.accent} />
                   <h3 className="mt-4 text-sm font-bold tracking-wider text-fg transition-colors group-hover:text-accent">
@@ -112,7 +114,7 @@ export function Contact() {
                     href={siteConfig.socials.whatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3 text-xs font-semibold tracking-[0.15em] text-white shadow-[0_0_28px_rgba(139,92,246,0.4)] transition-colors hover:bg-accent-hover"
+                    className="inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3 text-xs font-semibold tracking-[0.15em] text-white shadow-[0_0_28px_rgba(220,38,38,0.4)] transition-colors hover:bg-accent-hover"
                   >
                     <WhatsappIcon size={14} />
                     ORDER SEKARANG

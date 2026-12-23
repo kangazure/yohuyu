@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import Image from 'next/image';
+import { ParallaxImage } from '@/components/ui/Parallax';
 import { CalendarDays, Clock } from 'lucide-react';
 import type { BlogMeta } from '@/data/types';
 
@@ -19,18 +19,10 @@ export function BlogCard({ post, priority = false }: BlogCardProps) {
   return (
     <Link
       href={`/blog/${post.slug}`}
-      className="card-glass group flex flex-col overflow-hidden rounded-2xl border border-line transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-[0_18px_44px_-18px_rgba(139,92,246,0.4)]"
+      className="card-glass group flex flex-col overflow-hidden rounded-2xl border border-line transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-[0_18px_44px_-18px_rgba(220,38,38,0.4)]"
     >
       <div className="relative aspect-[16/9] overflow-hidden bg-surface-2">
-        <Image
-          src={post.cover}
-          alt={post.title}
-          fill
-          priority={priority}
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-110"
-          unoptimized
-        />
+        <ParallaxImage src={post.cover} alt={post.title} priority={priority} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" strength={9} scale={1.1} imgClassName="transition-transform duration-500 group-hover:scale-105" />
         <span className="absolute left-3 top-3 rounded-md bg-void/85 px-2.5 py-1 font-mono text-[9px] font-bold tracking-widest text-neon backdrop-blur">
           {post.category}
         </span>
