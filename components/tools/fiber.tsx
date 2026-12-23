@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Num, Stat, Warn, inputClass } from './shared';
-import { CABLES, COLORS, PLC, SFP, TONE, UNEQUAL, coreInfo, dbmToMw, idealLoss, judgePon, judgeUplink, maxKm, mwToDbm, splitLoss, splitPorts, totalLoss, type Point, type Verdict } from '@/lib/tools/fiber';
+import { CABLES, COLORS, PLC, SFP, SPLIT_OPTIONS, TONE, UNEQUAL, coreInfo, dbmToMw, idealLoss, judgePon, judgeUplink, maxKm, mwToDbm, splitLoss, splitPorts, totalLoss, type Point, type Verdict } from '@/lib/tools/fiber';
 
 const num = (s: string) => (s.trim() === '' ? NaN : Number(s.replace(',', '.')));
 const f1 = (n: number, d = 2) => n.toFixed(d).replace('.', ',');
@@ -119,7 +119,7 @@ export function LinkBudget() {
     const d = totalLoss(mk(n.dn)), u = totalLoss(mk(n.up));
     return { d, u, rxOnu: n.tx - d.total, rxOlt: n.onuTx - u.total, maxKm: maxKm(n.tx, -27, mk(n.dn)), ports: splitPorts(s1) * splitPorts(s2) };
   }, [tx, onuTx, km, dn, up, s1, s2, conn, cl, sp, sl, extra]);
-  const opts = PLC.map((p) => <option key={p.ratio} value={p.ratio}>{p.ratio}</option>);
+  const opts = (<><optgroup label="Splitter PLC (seimbang)">{PLC.map((p) => <option key={p.ratio} value={p.ratio}>{p.ratio}</option>)}</optgroup><optgroup label="FBT (tidak seimbang)">{SPLIT_OPTIONS.filter((o) => o.key.includes('|')).map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}</optgroup></>);
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-3">
@@ -164,7 +164,7 @@ export function SplitterTable() {
   const stages = [a, b].filter((x) => x !== '1:1');
   const loss = stages.reduce((s, x) => s + splitLoss(x), 0);
   const ports = stages.reduce((s, x) => s * splitPorts(x), 1);
-  const opts = PLC.map((p) => <option key={p.ratio} value={p.ratio}>{p.ratio}</option>);
+  const opts = (<><optgroup label="Splitter PLC (seimbang)">{PLC.map((p) => <option key={p.ratio} value={p.ratio}>{p.ratio}</option>)}</optgroup><optgroup label="FBT (tidak seimbang)">{SPLIT_OPTIONS.filter((o) => o.key.includes('|')).map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}</optgroup></>);
   return (
     <>
       <p className="text-[11px] uppercase tracking-[0.15em] text-white/40">Splitter PLC (seimbang)</p>
@@ -244,6 +244,102 @@ export function DbmConvert() {
         {[3, 0, -3, -10, -20, -27].map((x) => <tr key={x}><Td mono>{x}</Td><Td mono>{dbmToMw(x).toPrecision(3)} mW</Td></tr>)}
       </Table>
       <p className="text-xs text-white/40">Setiap turun 3 dB, daya sekitar separuhnya. Setiap turun 10 dB, daya tinggal sepersepuluh.</p>
+    </>
+  );
+}
+
+/* ---------- Peta jalur PON ---------- */
+const LV_FILL: Record<string, string> = { overload: '#fb923c', kuat: '#facc15', ideal: '#34d399', bagus: '#34d399', batas: '#fbbf24', buruk: '#f87171' };
+export function PonMap() {
+  const [tx, setTx] = useState('3');
+  const [feeder, setFeeder] = useState('3');
+  const [dist, setDist] = useState('1.5');
+  const [drop, setDrop] = useState('0.2');
+  const [s1, setS1] = useState('1:4');
+  const [s2, setS2] = useState('1:8');
+  const [at, setAt] = useState('0.25');
+  const [cn, setCn] = useState('0.3');
+  const v = { tx: num(tx), f: num(feeder), d: num(dist), r: num(drop), a: num(at), c: num(cn) };
+  const bad = Object.values(v).some((x) => !Number.isFinite(x)) || v.f < 0 || v.d < 0 || v.r < 0 || v.a < 0 || v.c < 0;
+  // daya di tiap titik: OLT -> ODC (masuk) -> ODC (keluar) -> ODP (masuk) -> ODP (keluar) -> ONU
+  const p0 = v.tx;
+  const p1 = p0 - v.f * v.a - v.c;
+  const p2 = p1 - splitLoss(s1);
+  const p3 = p2 - v.d * v.a - v.c;
+  const p4 = p3 - splitLoss(s2);
+  const p5 = p4 - v.r * v.a - v.c;
+  const nodes = [
+    { x: 70, label: 'OLT', sub: 'port PON', p: p0, kind: 'olt' },
+    { x: 250, label: 'ODC', sub: s1 === '1:1' ? 'tanpa splitter' : s1.includes('|') ? `FBT ${s1.replace('|', ' ')}` : `splitter ${s1}`, p: p2, kind: 'split' },
+    { x: 560, label: 'ODP', sub: s2 === '1:1' ? 'tanpa splitter' : s2.includes('|') ? `FBT ${s2.replace('|', ' ')}` : `splitter ${s2}`, p: p4, kind: 'split' },
+    { x: 830, label: 'ONU', sub: 'pelanggan', p: p5, kind: 'onu' },
+  ];
+  const segs = [
+    { x1: 70, x2: 250, km: v.f, name: 'Feeder' },
+    { x1: 250, x2: 560, km: v.d, name: 'Distribusi' },
+    { x1: 560, x2: 830, km: v.r, name: 'Drop' },
+  ];
+  const verdict = judgePon('onu-rx', p5);
+  const opts = (<><optgroup label="Splitter PLC (seimbang)">{PLC.map((p) => <option key={p.ratio} value={p.ratio}>{p.ratio}</option>)}</optgroup><optgroup label="FBT (tidak seimbang)">{SPLIT_OPTIONS.filter((o) => o.key.includes('|')).map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}</optgroup></>);
+  return (
+    <>
+      <div className="grid gap-4 sm:grid-cols-4">
+        <Num label="OLT Tx (dBm)" value={tx} set={setTx} step="0.1" />
+        <Num label="Feeder OLT-ODC (km)" value={feeder} set={setFeeder} step="0.1" />
+        <Num label="Distribusi ODC-ODP (km)" value={dist} set={setDist} step="0.1" />
+        <Num label="Drop ODP-ONU (km)" value={drop} set={setDrop} step="0.05" />
+        <label className="block text-[11px] uppercase tracking-[0.15em] text-white/50">Splitter ODC<select className={inputClass} value={s1} onChange={(e) => setS1(e.target.value)}><option value="1:1">Tanpa</option>{opts}</select></label>
+        <label className="block text-[11px] uppercase tracking-[0.15em] text-white/50">Splitter ODP<select className={inputClass} value={s2} onChange={(e) => setS2(e.target.value)}><option value="1:1">Tanpa</option>{opts}</select></label>
+        <Num label="Redaman kabel (dB/km)" value={at} set={setAt} step="0.01" />
+        <Num label="Rugi tiap konektor (dB)" value={cn} set={setCn} step="0.05" />
+      </div>
+      {bad ? <Warn>Isi semua kolom dengan angka yang valid.</Warn> : (
+        <>
+          <div className="overflow-x-auto rounded-2xl border border-white/10 bg-black/40 p-3">
+            <svg viewBox="0 0 900 300" role="img" aria-label="Peta jalur PON dari OLT ke ONU" className="min-w-[640px]">
+              <defs>
+                <pattern id="gridp" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="rgba(255,255,255,0.05)" /></pattern>
+                <linearGradient id="fib" x1="0" x2="1"><stop offset="0" stopColor="#ef4444" /><stop offset="1" stopColor="#fca5a5" /></linearGradient>
+              </defs>
+              <rect width="900" height="300" fill="url(#gridp)" />
+              {segs.map((s) => (
+                <g key={s.name}>
+                  <line x1={s.x1 + 34} y1="130" x2={s.x2 - 34} y2="130" stroke="#f87171" strokeWidth="3" strokeLinecap="round" />
+                  <text x={(s.x1 + s.x2) / 2} y="108" textAnchor="middle" fontSize="13" fill="#ecebe6" fontWeight="600">{s.name}</text>
+                  <text x={(s.x1 + s.x2) / 2} y="124" textAnchor="middle" fontSize="11" fill="#aaa69d">{f1(s.km, 2)} km · -{f1(s.km * v.a + v.c, 2)} dB</text>
+                </g>
+              ))}
+              {nodes.map((n) => {
+                const jv = n.kind === 'onu' ? judgePon('onu-rx', n.p) : null;
+                const col = n.kind === 'onu' ? LV_FILL[jv!.level] : '#f05252';
+                return (
+                  <g key={n.label}>
+                    {n.kind === 'olt' && <rect x={n.x - 34} y="98" width="68" height="64" rx="10" fill="#1b1818" stroke={col} strokeWidth="2" />}
+                    {n.kind === 'split' && <path d={`M${n.x - 30} 130 L${n.x + 26} 100 V160 Z`} fill="#1b1818" stroke={col} strokeWidth="2" />}
+                    {n.kind === 'onu' && <rect x={n.x - 34} y="106" width="68" height="48" rx="8" fill="#1b1818" stroke={col} strokeWidth="2.5" />}
+                    {n.kind === 'olt' && [0, 1, 2].map((k) => <circle key={k} cx={n.x - 16 + k * 16} cy="118" r="3" fill={col} />)}
+                    {n.kind === 'onu' && <circle cx={n.x} cy="130" r="5" fill={col} />}
+                    <text x={n.x} y="192" textAnchor="middle" fontSize="15" fontWeight="800" fill="#ecebe6">{n.label}</text>
+                    <text x={n.x} y="209" textAnchor="middle" fontSize="11" fill="#aaa69d">{n.sub}</text>
+                    <rect x={n.x - 46} y="222" width="92" height="30" rx="8" fill="#0a0a0a" stroke={col} />
+                    <text x={n.x} y="242" textAnchor="middle" fontSize="14" fontWeight="700" fontFamily="monospace" fill={col}>{f1(n.p, 1)} dBm</text>
+                  </g>
+                );
+              })}
+              {[p1, p3].map((p, i) => (
+                <text key={i} x={i === 0 ? 168 : 468} y="152" textAnchor="middle" fontSize="10" fontFamily="monospace" fill="#aaa69d">{f1(p, 1)} dBm</text>
+              ))}
+              <text x="450" y="30" textAnchor="middle" fontSize="12" letterSpacing="3" fill="#716d66">PETA JALUR PON · ARAH DOWNSTREAM 1490 NM</text>
+              <text x="450" y="280" textAnchor="middle" fontSize="11" fill="#716d66">Total {splitPorts(s1) * splitPorts(s2)} port output per port PON · total rugi {f1(p0 - p5, 1)} dB</text>
+            </svg>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-[1fr_2fr]">
+            <Stat label="Prediksi ONU Rx" value={`${f1(p5, 1)} dBm`} tone={TONE[verdict.level]} />
+            <Badge v={verdict} />
+          </div>
+          <p className="text-xs text-white/40">Angka kecil di bawah ruas kabel adalah daya sebelum splitter berikutnya. Prediksi memakai nilai tipikal, hasil ukur lapangan dengan power meter tetap yang utama.</p>
+        </>
+      )}
     </>
   );
 }

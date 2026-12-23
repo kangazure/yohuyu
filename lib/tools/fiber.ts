@@ -86,9 +86,18 @@ export const UNEQUAL: Unequal[] = [
   { ratio: '95:5', a: 0.4, b: 13.5 },
   { ratio: '99:1', a: 0.2, b: 20.5 },
 ];
-const splitMap = new Map(PLC.map((r) => [r.ratio, r.loss]));
-export const splitLoss = (ratio: string) => splitMap.get(ratio) ?? 0;
-export const splitPorts = (ratio: string) => PLC.find((r) => r.ratio === ratio)?.ports ?? 1;
+/** Kunci pilihan splitter: PLC "1:8", atau FBT tidak seimbang "80:20|besar" / "80:20|kecil". */
+export interface SplitOption { key: string; label: string; ports: number; loss: number }
+export const SPLIT_OPTIONS: SplitOption[] = [
+  ...PLC.map((r) => ({ key: r.ratio, label: `PLC ${r.ratio}`, ports: r.ports, loss: r.loss })),
+  ...UNEQUAL.flatMap((u) => [
+    { key: `${u.ratio}|besar`, label: `FBT ${u.ratio}, port ${u.ratio.split(':')[0]}%`, ports: 2, loss: u.a },
+    { key: `${u.ratio}|kecil`, label: `FBT ${u.ratio}, port ${u.ratio.split(':')[1]}%`, ports: 2, loss: u.b },
+  ]),
+];
+const splitMap = new Map(SPLIT_OPTIONS.map((r) => [r.key, r]));
+export const splitLoss = (key: string) => splitMap.get(key)?.loss ?? 0;
+export const splitPorts = (key: string) => splitMap.get(key)?.ports ?? 1;
 /** Pembagi teoretis 10*log10(N), pembanding murni. */
 export const idealLoss = (ports: number) => 10 * Math.log10(ports);
 
