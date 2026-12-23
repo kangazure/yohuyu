@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function ToolsPage() {
   return (
     <>
-      <PageHeader eyebrow="ZERO666XP / TOOLKIT" title="Tools" word="TOOLS" sub="Cek penipuan, kumpulkan bukti, dan olah PDF atau gambar. Tanpa daftar. File PDF, gambar, dan bukti diproses di perangkatmu dan tidak diunggah." />
+      <PageHeader eyebrow="ZERO666XP / TOOLKIT" title="Tools" word="TOOLS" sub="Hitung redaman fiber optik, cek penipuan, dan olah PDF atau gambar. Tanpa daftar. File PDF, gambar, dan bukti diproses di perangkatmu dan tidak diunggah." />
       <section className="relative px-5 pb-24 md:px-8">
         <div className="relative mx-auto max-w-6xl rounded-3xl border border-line bg-[#0a0a0a] p-4 [color-scheme:dark] md:p-8">
           <ToolsApp />

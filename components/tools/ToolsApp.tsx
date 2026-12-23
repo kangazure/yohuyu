@@ -2,13 +2,20 @@
 
 import { useState } from 'react';
 import { motion, MotionConfig } from 'motion/react';
-import { Fingerprint, FileArchive, FileImage, FileStack, FileText, Globe, Images, Link2, Mail, MapPin, MessageSquareWarning, PhoneCall, Scissors, ScrollText, ShieldAlert, Camera, type LucideIcon } from 'lucide-react';
+import { Fingerprint, FileArchive, FileImage, FileStack, FileText, Globe, Images, Link2, Mail, MapPin, MessageSquareWarning, PhoneCall, Scissors, ScrollText, ShieldAlert, Camera, Calculator, Palette, Radio, Signal, Split, Activity, type LucideIcon } from 'lucide-react';
 import { Channels, DomainCheck, EmailHeader, EvidenceHash, IpLookup, LinkCheck, MessageCheck, PhoneCheck, PhotoMeta, ReportBuilder } from './osint';
+import { CoreColors, DbmConvert, LinkBudget, SignalCheck, SplitterTable, UplinkCheck } from './fiber';
 import { CompressImage, CompressPdf, ImageToPdf, MergePdf, PdfToImage, SplitPdf } from './files';
 
-const GROUPS = [{ id: 'OSINT', label: 'OSINT ANTI-PENIPUAN' }, { id: 'PDF', label: 'PDF' }, { id: 'GAMBAR', label: 'GAMBAR' }] as const;
+const GROUPS = [{ id: 'FIBER', label: 'TEKNISI FIBER' }, { id: 'OSINT', label: 'OSINT ANTI-PENIPUAN' }, { id: 'PDF', label: 'PDF' }, { id: 'GAMBAR', label: 'GAMBAR' }] as const;
 
 const TOOLS: { id: string; group: (typeof GROUPS)[number]['id']; name: string; desc: string; icon: LucideIcon; View: () => React.ReactNode }[] = [
+  { id: 'redaman', group: 'FIBER', name: 'Cek Redaman OLT/ONU', desc: 'Nilai dBm dari OLT atau ONU, langsung tahu bagus, batas, atau buruk.', icon: Signal, View: SignalCheck },
+  { id: 'uplink', group: 'FIBER', name: 'Uplink OLT (SFP)', desc: 'Periksa daya Rx dan Tx uplink ke router atau core.', icon: Activity, View: UplinkCheck },
+  { id: 'budget', group: 'FIBER', name: 'Hitung Link Budget', desc: 'Prediksi redaman dari jarak, splitter, konektor, dan sambungan.', icon: Calculator, View: LinkBudget },
+  { id: 'splitter', group: 'FIBER', name: 'Rasio Splitter', desc: 'Tabel rugi splitter PLC dan FBT, plus hitung dua tahap.', icon: Split, View: SplitterTable },
+  { id: 'core', group: 'FIBER', name: 'Warna Core', desc: 'Warna serat dan tube dari nomor core kabel FO.', icon: Palette, View: CoreColors },
+  { id: 'dbm', group: 'FIBER', name: 'Konversi dBm / mW', desc: 'Ubah daya optik antara dBm dan mW.', icon: Radio, View: DbmConvert },
   { id: 'pesan', group: 'OSINT', name: 'Cek Pesan Penipuan', desc: 'Tempel pesan SMS atau WhatsApp, lihat tanda-tanda penipuannya.', icon: MessageSquareWarning, View: MessageCheck },
   { id: 'tautan', group: 'OSINT', name: 'Analisis Tautan', desc: 'Telusuri tujuan akhir tautan pendek dan periksa ciri situs palsu.', icon: Link2, View: LinkCheck },
   { id: 'domain', group: 'OSINT', name: 'Cek Domain', desc: 'Umur domain, registrar, nameserver, dan catatan DNS.', icon: Globe, View: DomainCheck },
