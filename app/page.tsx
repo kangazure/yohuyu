@@ -7,6 +7,7 @@ import { Projects } from '@/components/home/Projects';
 import { Contact } from '@/components/home/Contact';
 import { ProductCard } from '@/components/shop/ProductCard';
 import { BlogCard } from '@/components/blog/BlogCard';
+import { ParallaxLayer, SectionWord } from '@/components/ui/Parallax';
 
 export default function HomePage() {
   const featuredProducts = products.filter((p) => p.badge).slice(0, 4);
@@ -24,7 +25,8 @@ export default function HomePage() {
 
       {/* produk unggulan */}
       <section className="relative py-24">
-        <div className="mx-auto max-w-7xl px-6">
+        <SectionWord word="PRODUK" side="left" />
+        <div className="relative mx-auto max-w-7xl px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="font-mono text-[10px] tracking-[0.35em] text-neon">PILIHAN TERLARIS</p>
@@ -42,8 +44,10 @@ export default function HomePage() {
           </div>
 
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {featuredProducts.map((product, i) => (
+              <ParallaxLayer key={product.id} distance={[18, -10, 26, -16][i % 4]} className="h-full">
+                <ProductCard product={product} />
+              </ParallaxLayer>
             ))}
           </div>
         </div>
@@ -51,7 +55,8 @@ export default function HomePage() {
 
       {/* artikel terbaru */}
       <section className="relative py-24">
-        <div className="mx-auto max-w-7xl px-6">
+        <SectionWord word="BLOG" side="right" />
+        <div className="relative mx-auto max-w-7xl px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="font-mono text-[10px] tracking-[0.35em] text-neon">TULISAN TERBARU</p>
@@ -69,8 +74,10 @@ export default function HomePage() {
           </div>
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {latestPosts.map((post) => (
-              <BlogCard key={post.slug} post={post} />
+            {latestPosts.map((post, i) => (
+              <ParallaxLayer key={post.slug} distance={[16, -12, 24][i % 3]} className="h-full">
+                <BlogCard post={post} />
+              </ParallaxLayer>
             ))}
           </div>
         </div>

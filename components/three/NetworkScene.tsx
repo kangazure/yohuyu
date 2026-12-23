@@ -9,19 +9,19 @@ import { cn } from '@/lib/utils';
 
 /** Topologi demo jaringan FTTH */
 const NODES = [
-  { id: 'internet', label: 'INTERNET', pos: [-3.4, 1.7] as [number, number], color: '#22d3ee', radius: 0.09 },
-  { id: 'ccr', label: 'CCR', pos: [-1.7, 1.35] as [number, number], color: '#8b5cf6', radius: 0.07 },
-  { id: 'crs', label: 'CRS', pos: [-0.3, 0.75] as [number, number], color: '#8b5cf6', radius: 0.065 },
-  { id: 'olt', label: 'OLT', pos: [1.3, 0.15] as [number, number], color: '#a78bfa', radius: 0.07 },
-  { id: 'onu1', label: 'ONU', pos: [0.1, -1.35] as [number, number], color: '#7c3aed', radius: 0.055 },
-  { id: 'onu2', label: 'ONU', pos: [1.5, -1.55] as [number, number], color: '#7c3aed', radius: 0.055 },
-  { id: 'onu3', label: 'ONU', pos: [2.9, -1.3] as [number, number], color: '#7c3aed', radius: 0.055 },
+  { id: 'internet', label: 'INTERNET', pos: [-3.4, 1.7] as [number, number], color: '#ef4444', radius: 0.09 },
+  { id: 'ccr', label: 'CCR', pos: [-1.7, 1.35] as [number, number], color: '#dc2626', radius: 0.07 },
+  { id: 'crs', label: 'CRS', pos: [-0.3, 0.75] as [number, number], color: '#dc2626', radius: 0.065 },
+  { id: 'olt', label: 'OLT', pos: [1.3, 0.15] as [number, number], color: '#f87171', radius: 0.07 },
+  { id: 'onu1', label: 'ONU', pos: [0.1, -1.35] as [number, number], color: '#b91c1c', radius: 0.055 },
+  { id: 'onu2', label: 'ONU', pos: [1.5, -1.55] as [number, number], color: '#b91c1c', radius: 0.055 },
+  { id: 'onu3', label: 'ONU', pos: [2.9, -1.3] as [number, number], color: '#b91c1c', radius: 0.055 },
   { id: 'cust1', label: 'CUST', pos: [3.3, 0.35] as [number, number], color: '#34d399', radius: 0.05 },
   { id: 'cust2', label: 'CUST', pos: [-0.6, -0.55] as [number, number], color: '#34d399', radius: 0.05 },
 ];
 
 const LINKS: { from: string; to: string; color?: string; speed?: number; phase?: number }[] = [
-  { from: 'internet', to: 'ccr', color: 'rgba(34,211,238,0.6)', speed: 0.35 },
+  { from: 'internet', to: 'ccr', color: 'rgba(239,68,68,0.6)', speed: 0.35 },
   { from: 'ccr', to: 'crs' },
   { from: 'crs', to: 'olt' },
   { from: 'olt', to: 'onu1', phase: 0.2 },

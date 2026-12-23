@@ -2,17 +2,19 @@ import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { TechnologyIcons } from '@/components/ui/TechnologyIcons';
 import { technologies } from '@/data/technologies';
 import { HERO_ROLES } from '@/data/config';
+import { SectionWord } from '@/components/ui/Parallax';
 
 export function About() {
   return (
     <section id="tentang" className="relative py-24 md:py-32">
-      <div className="mx-auto max-w-7xl px-6 md:px-8">
+      <SectionWord word="TENTANG" side="right" />
+      <div className="relative mx-auto max-w-7xl px-6 md:px-8">
         <div className="grid items-start gap-12 lg:grid-cols-[1.2fr_1fr]">
           <ScrollReveal>
             <p className="mb-3 font-mono text-[11px] tracking-[0.35em] text-accent">
               01 // TENTANG
             </p>
-            <h2 className="text-3xl font-bold tracking-tight text-fg md:text-4xl">
+            <h2 className="text-4xl font-black uppercase leading-[0.95] tracking-tighter text-fg md:text-6xl">
               NOC &amp; Cybersecurity Enthusiast
             </h2>
             <div className="mt-6 space-y-4 text-[15px] leading-relaxed text-muted">

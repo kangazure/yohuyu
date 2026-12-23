@@ -18,7 +18,7 @@ export interface NetworkConnectionProps {
 export function NetworkConnection({
   from,
   to,
-  color = 'rgba(139,92,246,0.55)',
+  color = 'rgba(220,38,38,0.55)',
   flowSpeed = 0.22,
   phase = 0,
 }: NetworkConnectionProps) {

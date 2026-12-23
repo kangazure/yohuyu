@@ -40,7 +40,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
 
         <div className="grid items-start gap-8 md:grid-cols-[auto_1fr]">
           <TiltCard maxTilt={10} scale={1.04}>
-            <div className="mx-auto flex h-40 w-40 items-center justify-center rounded-2xl border border-line bg-surface-2/70 p-6 shadow-[0_0_40px_rgba(139,92,246,0.15)] md:mx-0">
+            <div className="mx-auto flex h-40 w-40 items-center justify-center rounded-2xl border border-line bg-surface-2/70 p-6 shadow-[0_0_40px_rgba(220,38,38,0.15)] md:mx-0">
               <Image
                 src={product.logo}
                 alt={product.name}
@@ -75,7 +75,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-5 border-t border-line pt-6">
-              <span className="text-3xl font-bold tracking-tight text-neon [text-shadow:0_0_24px_rgba(34,211,238,0.45)]">
+              <span className="text-3xl font-bold tracking-tight text-neon [text-shadow:0_0_24px_rgba(239,68,68,0.45)]">
                 {formatPrice(product.price)}
               </span>
               <MagneticButton>
@@ -83,7 +83,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
                   href={purchaseLink(product)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 rounded-xl bg-accent px-7 py-3.5 text-sm font-semibold tracking-[0.1em] text-white shadow-[0_0_32px_rgba(139,92,246,0.45)] transition-all hover:bg-accent-hover active:scale-[0.98]"
+                  className="inline-flex items-center gap-2.5 rounded-xl bg-accent px-7 py-3.5 text-sm font-semibold tracking-[0.1em] text-white shadow-[0_0_32px_rgba(220,38,38,0.45)] transition-all hover:bg-accent-hover active:scale-[0.98]"
                 >
                   <ShoppingBag size={16} />
                   BELI SEKARANG

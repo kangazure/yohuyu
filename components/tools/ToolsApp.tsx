@@ -34,7 +34,7 @@ export function ToolsApp() {
   const pickGroup = (g: string) => { setGroup(g); const first = TOOLS.find((t) => t.group === g); if (first) setActive(first.id); };
   return (
     <MotionConfig reducedMotion="user">
-      <div role="tablist" aria-label="Kelompok tool" className="mt-10 flex flex-wrap gap-2">
+      <div role="tablist" aria-label="Kelompok tool" className="flex flex-wrap gap-2">
         {GROUPS.map((g) => (
           <button key={g.id} type="button" role="tab" aria-selected={g.id === group} onClick={() => pickGroup(g.id)}
             className={`rounded-full border px-4 py-2 text-[11px] font-semibold tracking-[0.18em] transition ${g.id === group ? 'border-red-500/60 bg-red-500/15 text-white' : 'border-white/10 text-white/50 hover:border-white/30'}`}>{g.label}</button>

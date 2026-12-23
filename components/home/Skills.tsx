@@ -2,6 +2,7 @@ import { Activity, Box, Code2, Shield, Terminal, Wifi, type LucideIcon } from 'l
 import { skills } from '@/data/technologies';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { TiltCard } from '@/components/ui/TiltCard';
+import { ParallaxLayer, SectionWord } from '@/components/ui/Parallax';
 
 const ICON_MAP: Record<string, LucideIcon> = {
   wifi: Wifi,
@@ -15,12 +16,13 @@ const ICON_MAP: Record<string, LucideIcon> = {
 export function Skills() {
   return (
     <section id="keahlian" className="relative py-24 md:py-32">
-      <div className="mx-auto max-w-7xl px-6 md:px-8">
+      <SectionWord word="SKILL" side="right" />
+      <div className="relative mx-auto max-w-7xl px-6 md:px-8">
         <ScrollReveal className="max-w-2xl">
           <p className="mb-3 font-mono text-[11px] tracking-[0.35em] text-accent">
             02 // KEAHLIAN
           </p>
-          <h2 className="text-3xl font-bold tracking-tight text-fg md:text-4xl">
+          <h2 className="text-4xl font-black uppercase leading-[0.95] tracking-tighter text-fg md:text-6xl">
             Area yang Saya Dalami
           </h2>
           <p className="mt-4 text-[15px] leading-relaxed text-muted">
@@ -32,7 +34,7 @@ export function Skills() {
           {skills.map((skill, i) => {
             const Icon = ICON_MAP[skill.icon] ?? Wifi;
             return (
-              <ScrollReveal key={skill.key} delay={0.06 * i}>
+              <ParallaxLayer key={skill.key} distance={[16, -12, 28][i % 3]} className="h-full"><ScrollReveal delay={0.06 * i} className="h-full">
                 <TiltCard maxTilt={7} scale={1.02} className="h-full">
                   <div className="card-glass group relative h-full overflow-hidden rounded-2xl border border-line p-6 transition-colors duration-300 hover:border-accent/50">
                     <div className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-accent/10 blur-2xl transition-opacity duration-300 group-hover:opacity-100 md:opacity-0" />
@@ -60,7 +62,7 @@ export function Skills() {
                     </div>
                   </div>
                 </TiltCard>
-              </ScrollReveal>
+              </ScrollReveal></ParallaxLayer>
             );
           })}
         </div>

@@ -4,16 +4,18 @@ import { ExternalLink, GitBranch } from 'lucide-react';
 import { projects } from '@/data/technologies';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { TiltCard } from '@/components/ui/TiltCard';
+import { ParallaxLayer, SectionWord } from '@/components/ui/Parallax';
 
 export function Projects() {
   return (
     <section id="proyek" className="relative py-24 md:py-32">
-      <div className="mx-auto max-w-7xl px-6 md:px-8">
+      <SectionWord word="PROYEK" side="left" />
+      <div className="relative mx-auto max-w-7xl px-6 md:px-8">
         <ScrollReveal className="max-w-2xl">
           <p className="mb-3 font-mono text-[11px] tracking-[0.35em] text-accent">
             03 // PROYEK
           </p>
-          <h2 className="text-3xl font-bold tracking-tight text-fg md:text-4xl">
+          <h2 className="text-4xl font-black uppercase leading-[0.95] tracking-tighter text-fg md:text-6xl">
             Proyek yang Dikerjakan
           </h2>
           <p className="mt-4 text-[15px] leading-relaxed text-muted">
@@ -23,7 +25,7 @@ export function Projects() {
 
         <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {projects.map((project, i) => (
-            <ScrollReveal key={project.title} delay={0.08 * i}>
+            <ParallaxLayer key={project.title} distance={[14, -10, 24][i % 3]} className="h-full"><ScrollReveal delay={0.08 * i} className="h-full">
               <TiltCard maxTilt={6} scale={1.02} className="h-full">
                 <article className="card-glass group flex h-full flex-col overflow-hidden rounded-2xl border border-line transition-colors duration-300 hover:border-accent/50">
                   <div className="relative aspect-[16/9] overflow-hidden border-b border-line">
@@ -74,7 +76,7 @@ export function Projects() {
                   </div>
                 </article>
               </TiltCard>
-            </ScrollReveal>
+            </ScrollReveal></ParallaxLayer>
           ))}
         </div>
       </div>

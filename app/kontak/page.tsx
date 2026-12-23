@@ -10,6 +10,7 @@ import {
 import { WhatsappIcon, InstagramIcon, GithubIcon, TiktokIcon, GmailIcon } from '@/components/ui/BrandIcons';
 import { siteConfig } from '@/data/config';
 import { MagneticButton } from '@/components/ui/MagneticButton';
+import { PageHeader } from '@/components/ui/Parallax';
 
 export const metadata: Metadata = {
   title: 'Kontak',
@@ -55,25 +56,17 @@ const channels = [
 
 export default function KontakPage() {
   return (
-    <section className="relative pt-32 pb-24">
-      <div className="pointer-events-none absolute -top-32 right-1/4 h-96 w-96 rounded-full bg-accent/10 blur-3xl" />
-
+    <>
+      <PageHeader eyebrow="HUBUNGI SAYA" title="Mari" accent="Terhubung" word="KONTAK" sub="Ada pertanyaan soal produk, butuh bantuan jaringan, atau mau diskusi keamanan siber? Pilih saluran yang paling nyaman." />
+      <section className="relative pb-24">
       <div className="mx-auto max-w-7xl px-6">
-        <p className="font-mono text-[10px] tracking-[0.35em] text-neon">HUBUNGI SAYA</p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-fg md:text-4xl">
-          Mari <span className="text-accent">Terhubung</span>
-        </h1>
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
-          Ada pertanyaan soal produk, butuh bantuan jaringan, atau mau diskusi keamanan siber?
-          Pilih saluran yang paling nyaman.
-        </p>
 
-        <div className="mt-12 grid gap-8 lg:grid-cols-[380px_minmax(0,1fr)]">
+        <div className="grid gap-8 lg:grid-cols-[380px_minmax(0,1fr)]">
           {/* kartu profil */}
           <div className="card-glass relative overflow-hidden rounded-2xl border border-line p-8 text-center">
             <div className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-neon/10 blur-3xl" />
 
-            <div className="mx-auto flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-2 border-accent/60 bg-surface-2 shadow-[0_0_36px_rgba(139,92,246,0.35)]">
+            <div className="mx-auto flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-2 border-accent/60 bg-surface-2 shadow-[0_0_36px_rgba(220,38,38,0.35)]">
               <Image
                 src="/images/profile/riko-ardianto.svg"
                 alt={siteConfig.brand}
@@ -152,7 +145,7 @@ export default function KontakPage() {
                     href={siteConfig.socials.whatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-xs font-semibold tracking-[0.12em] text-white shadow-[0_0_28px_rgba(139,92,246,0.4)] transition-all hover:bg-accent-hover active:scale-[0.98] sm:w-auto"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-xs font-semibold tracking-[0.12em] text-white shadow-[0_0_28px_rgba(220,38,38,0.4)] transition-all hover:bg-accent-hover active:scale-[0.98] sm:w-auto"
                   >
                     <WhatsappIcon size={15} />
                     ORDER VIA WHATSAPP
@@ -172,5 +165,6 @@ export default function KontakPage() {
         </div>
       </div>
     </section>
+    </>
   );
 }

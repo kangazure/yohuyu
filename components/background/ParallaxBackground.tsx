@@ -10,18 +10,18 @@ import { FloatingElement } from '@/components/ui/FloatingElement';
 
 /** Partikel statis (array tetap — tanpa random saat render, aman hydration) */
 const PARTICLES = [
-  { left: '6%', top: '18%', size: 3, color: 'rgba(139,92,246,0.55)', dur: 9, delay: 0 },
-  { left: '14%', top: '64%', size: 2, color: 'rgba(34,211,238,0.5)', dur: 11, delay: 1.2 },
-  { left: '22%', top: '34%', size: 3, color: 'rgba(139,92,246,0.45)', dur: 8, delay: 2.4 },
-  { left: '31%', top: '78%', size: 2, color: 'rgba(34,211,238,0.4)', dur: 10, delay: 0.6 },
-  { left: '42%', top: '12%', size: 2, color: 'rgba(167,139,250,0.5)', dur: 9, delay: 1.8 },
-  { left: '55%', top: '58%', size: 3, color: 'rgba(139,92,246,0.4)', dur: 12, delay: 3 },
-  { left: '63%', top: '26%', size: 2, color: 'rgba(34,211,238,0.45)', dur: 8, delay: 0.9 },
-  { left: '72%', top: '72%', size: 3, color: 'rgba(167,139,250,0.45)', dur: 10, delay: 1.5 },
-  { left: '82%', top: '40%', size: 2, color: 'rgba(139,92,246,0.5)', dur: 9, delay: 2.7 },
-  { left: '90%', top: '16%', size: 2, color: 'rgba(34,211,238,0.4)', dur: 11, delay: 0.3 },
-  { left: '48%', top: '88%', size: 2, color: 'rgba(139,92,246,0.35)', dur: 10, delay: 2.1 },
-  { left: '8%', top: '88%', size: 2, color: 'rgba(34,211,238,0.35)', dur: 12, delay: 1.1 },
+  { left: '6%', top: '18%', size: 3, color: 'rgba(220,38,38,0.55)', dur: 9, delay: 0 },
+  { left: '14%', top: '64%', size: 2, color: 'rgba(239,68,68,0.5)', dur: 11, delay: 1.2 },
+  { left: '22%', top: '34%', size: 3, color: 'rgba(220,38,38,0.45)', dur: 8, delay: 2.4 },
+  { left: '31%', top: '78%', size: 2, color: 'rgba(239,68,68,0.4)', dur: 10, delay: 0.6 },
+  { left: '42%', top: '12%', size: 2, color: 'rgba(248,113,113,0.5)', dur: 9, delay: 1.8 },
+  { left: '55%', top: '58%', size: 3, color: 'rgba(220,38,38,0.4)', dur: 12, delay: 3 },
+  { left: '63%', top: '26%', size: 2, color: 'rgba(239,68,68,0.45)', dur: 8, delay: 0.9 },
+  { left: '72%', top: '72%', size: 3, color: 'rgba(248,113,113,0.45)', dur: 10, delay: 1.5 },
+  { left: '82%', top: '40%', size: 2, color: 'rgba(220,38,38,0.5)', dur: 9, delay: 2.7 },
+  { left: '90%', top: '16%', size: 2, color: 'rgba(239,68,68,0.4)', dur: 11, delay: 0.3 },
+  { left: '48%', top: '88%', size: 2, color: 'rgba(220,38,38,0.35)', dur: 10, delay: 2.1 },
+  { left: '8%', top: '88%', size: 2, color: 'rgba(239,68,68,0.35)', dur: 12, delay: 1.1 },
 ];
 
 /** ikon teknologi melayang: ikon, posisi, depth, bobot float */
@@ -115,14 +115,14 @@ export function ParallaxBackground({ showTechIcons = true, showGrid = true }: Pa
             className="fx-line"
             d="M0 240 C 220 140, 380 360, 720 220 S 1200 160, 1440 260"
             fill="none"
-            stroke="rgba(139,92,246,0.5)"
+            stroke="rgba(220,38,38,0.5)"
             strokeWidth="1"
           />
           <path
             className="fx-line"
             d="M0 480 C 180 600, 420 420, 760 520 S 1240 420, 1440 520"
             fill="none"
-            stroke="rgba(34,211,238,0.4)"
+            stroke="rgba(239,68,68,0.4)"
             strokeWidth="1"
             style={{ animationDelay: '1.6s' }}
           />
@@ -130,7 +130,7 @@ export function ParallaxBackground({ showTechIcons = true, showGrid = true }: Pa
             className="fx-line"
             d="M0 120 C 260 200, 520 60, 860 140 S 1280 40, 1440 120"
             fill="none"
-            stroke="rgba(167,139,250,0.35)"
+            stroke="rgba(248,113,113,0.35)"
             strokeWidth="1"
             style={{ animationDelay: '3s' }}
           />

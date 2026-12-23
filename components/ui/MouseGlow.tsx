@@ -41,7 +41,7 @@ export function MouseGlow() {
         x: glowX,
         y: glowY,
         background:
-          'radial-gradient(circle at center, rgba(139,92,246,0.13), rgba(34,211,238,0.05) 42%, transparent 68%)',
+          'radial-gradient(circle at center, rgba(220,38,38,0.13), rgba(239,68,68,0.05) 42%, transparent 68%)',
       }}
     />
   );

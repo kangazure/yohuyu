@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
+import { ParallaxImage } from '@/components/ui/Parallax';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, CalendarDays, Clock, User } from 'lucide-react';
 import {
@@ -78,7 +78,7 @@ export default async function BlogPostPage({ params }: Props) {
           <span className="mt-6 inline-block rounded-md border border-neon/30 bg-neon/5 px-2.5 py-1 font-mono text-[10px] font-bold tracking-widest text-neon">
             {post.category}
           </span>
-          <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-fg md:text-4xl">
+          <h1 className="mt-4 text-4xl font-black uppercase leading-[0.98] tracking-tighter text-fg md:text-5xl">
             {post.title}
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-muted">{post.description}</p>
@@ -101,15 +101,7 @@ export default async function BlogPostPage({ params }: Props) {
 
         {/* cover */}
         <div className="relative mt-8 aspect-[21/9] overflow-hidden rounded-2xl border border-line bg-surface-2">
-          <Image
-            src={post.cover}
-            alt={post.title}
-            fill
-            priority
-            sizes="(max-width: 1152px) 100vw, 1152px"
-            className="object-cover"
-            unoptimized
-          />
+          <ParallaxImage src={post.cover} alt={post.title} priority sizes="(max-width: 1152px) 100vw, 1152px" strength={40} />
         </div>
 
         {/* body + daftar isi */}
