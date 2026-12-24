@@ -2,11 +2,12 @@ import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { TechnologyIcons } from '@/components/ui/TechnologyIcons';
 import { technologies } from '@/data/technologies';
 import { HERO_ROLES } from '@/data/config';
-import { SectionWord } from '@/components/ui/Parallax';
+import { FogBand, SectionWord } from '@/components/ui/Parallax';
 
 export function About() {
   return (
     <section id="tentang" className="relative py-24 md:py-32">
+      <FogBand className="-top-56" />
       <SectionWord word="TENTANG" side="right" />
       <div className="relative mx-auto max-w-7xl px-6 md:px-8">
         <div className="grid items-start gap-12 lg:grid-cols-[1.2fr_1fr]">

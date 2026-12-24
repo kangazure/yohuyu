@@ -118,3 +118,21 @@ export function ParallaxImage({ src, alt, priority, sizes, strength = 28, scale 
     </div>
   );
 }
+
+/** Kabut tipis yang naik dari bawah hero menuju section berikutnya; makin pekat saat di-scroll. */
+export function FogBand({ className = '' }: { className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const opacity = useTransform(scrollYProgress, [0, 0.35, 0.7, 1], [0.35, 1, 0.9, 0.2]);
+  const y1 = useTransform(scrollYProgress, [0, 1], [60, -90]);
+  const y2 = useTransform(scrollYProgress, [0, 1], [-30, 70]);
+  return (
+    <motion.div ref={ref} aria-hidden="true" style={reduce ? undefined : { opacity }} className={`pointer-events-none absolute inset-x-0 z-10 h-[26rem] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_28%,black_72%,transparent)] ${className}`}>
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0a0a0a]/90 to-transparent" />
+      <motion.div style={reduce ? undefined : { y: y1 }} className="fog-drift absolute -left-[10%] top-[18%] h-64 w-[70%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(220,38,38,0.4),transparent)] blur-3xl" />
+      <motion.div style={reduce ? undefined : { y: y2 }} className="fog-drift-rev absolute -right-[10%] top-[32%] h-72 w-[75%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(236,235,230,0.2),transparent)] blur-3xl" />
+      <motion.div style={reduce ? undefined : { y: y1 }} className="fog-drift absolute left-[25%] top-[50%] h-56 w-[60%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(239,68,68,0.3),transparent)] blur-3xl" />
+    </motion.div>
+  );
+}

@@ -608,3 +608,9 @@ body::before {
 .shop-grid > :nth-child(8) .shop-card { animation-delay: 490ms; }
 
 main { overflow-x: clip; }
+
+@keyframes fog-drift { 0%,100% { translate: -4% 0; } 50% { translate: 6% 4%; } }
+@keyframes fog-drift-rev { 0%,100% { translate: 5% 2%; } 50% { translate: -6% -3%; } }
+.fog-drift { animation: fog-drift 16s ease-in-out infinite; }
+.fog-drift-rev { animation: fog-drift-rev 20s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .fog-drift, .fog-drift-rev { animation: none; } }
